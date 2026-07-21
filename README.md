@@ -253,3 +253,5 @@ When navigating the app, the client Router matches roles:
 
 ### 3. In-App Audit Logs & Timelines
 Any mutations triggered by users (e.g. status changes, note creations, files uploaded) write automatically to the `lead_activity_logs` table, displaying a live timeline inside the Lead Details page.
+#   l e a d - s y s t e m  
+ 
