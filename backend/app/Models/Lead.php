@@ -20,13 +20,27 @@ class Lead extends Model
         'name', 'company', 'email', 'phone', 'address', 'industry',
         'lead_source', 'campaign', 'interested_product', 'budget',
         'priority', 'status', 'assigned_user_id', 'created_by',
-        'follow_up_date', 'tags', 'business_card_path',
+        'follow_up_date', 'tags', 'business_card_path','wp_mobile',
+        'country',
+        'state',
+        'city',
+        'property_type',
+        'property_category',
+        'property_areas',
+        'preferred_location',
+        'time_period',
+        'remark',
+        'other_source',
+        'site_visit',
     ];
 
     protected $casts = [
         'tags' => 'array',
+         'remark' => 'array',
         'follow_up_date' => 'datetime',
-        'budget' => 'decimal:2',
+        'area' => 'array',
+        'property_areas' => 'array',
+        
     ];
 
     public function assignedUser()
@@ -64,20 +78,20 @@ class Lead extends Model
         $score = 0;
         
         // 1. Budget weight (max 30 points)
-        if ($this->budget) {
-            $b = (float) $this->budget;
-            if ($b >= 20000) $score += 30;
-            elseif ($b >= 10000) $score += 20;
-            elseif ($b >= 5000) $score += 10;
-            else $score += 5;
-        }
+        // if ($this->budget) {
+        //     $b = (float) $this->budget;
+        //     if ($b >= 20000) $score += 30;
+        //     elseif ($b >= 10000) $score += 20;
+        //     elseif ($b >= 5000) $score += 10;
+        //     else $score += 5;
+        // }
         
         // 2. Priority weight (max 20 points)
         if ($this->priority) {
             $p = strtolower($this->priority);
-            if ($p === 'high') $score += 20;
-            elseif ($p === 'medium') $score += 10;
-            elseif ($p === 'low') $score += 5;
+            if ($p === 'high') $score += 30;
+            elseif ($p === 'medium') $score += 20;
+            elseif ($p === 'low') $score += 10;
         }
         
         // 3. Completeness of contact info (max 20 points)
@@ -94,4 +108,29 @@ class Lead extends Model
         
         return min($score, 100);
     }
+
+    public function countryRelation()
+{
+    return $this->belongsTo(Country::class, 'country');
+}
+
+public function stateRelation()
+{
+    return $this->belongsTo(State::class, 'state');
+}
+
+public function cityRelation()
+{
+    return $this->belongsTo(City::class, 'city');
+}
+
+public function propertyTypeRelation()
+{
+    return $this->belongsTo(PropertyType::class, 'property_type');
+}
+
+public function propertyCategoryRelation()
+{
+    return $this->belongsTo(PropertyCategory::class, 'property_category');
+}
 }

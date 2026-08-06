@@ -14,6 +14,8 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
+            'wp_mobile' => $this->wp_mobile,
+            'gender' => $this->gender,
             'status' => $this->status,
             'avatar' => $this->avatar,
             'role_id' => $this->role_id,

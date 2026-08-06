@@ -116,13 +116,13 @@ export default function Login() {
             </Button>
           </form>
 
-          <Box sx={{ mt: 2, p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+          {/* <Box sx={{ mt: 2, p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0' }}>
             <Typography variant="caption" color="text.secondary" fontWeight={600} display="block" mb={0.5}>Demo Credentials:</Typography>
             <Typography variant="caption" color="text.secondary" display="block">superadmin@leadflow.com / password (Super Admin)</Typography>
             <Typography variant="caption" color="text.secondary" display="block">admin@leadflow.com / password (Admin)</Typography>
             <Typography variant="caption" color="text.secondary" display="block">sales@leadflow.com / password (Executive)</Typography>
             <Typography variant="caption" color="text.secondary" display="block">viewer@leadflow.com / password (Viewer)</Typography>
-          </Box>
+          </Box> */}
         </CardContent>
       </Card>
     </Box>

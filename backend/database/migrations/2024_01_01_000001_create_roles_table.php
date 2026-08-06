@@ -13,6 +13,7 @@ return new class extends Migration
             $table->string('name')->unique();
             $table->string('slug')->unique();
             $table->string('description')->nullable();
+            $table->enum('status', ['Y', 'N'])->default('Y');
             $table->timestamps();
         });
     }

@@ -12,6 +12,16 @@ use App\Models\LeadActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
+use App\Models\User;
+use App\Models\Country;
+use App\Models\State;
+use App\Models\City;
+use App\Models\PropertyType;
+use App\Models\PropertyCategory;
+
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+
 class LeadController extends Controller
 {
     public function index(Request $request)
@@ -42,6 +52,12 @@ class LeadController extends Controller
         if ($request->assigned_user_id) $query->where('assigned_user_id', $request->assigned_user_id);
         if ($request->date_from) $query->whereDate('created_at', '>=', $request->date_from);
         if ($request->date_to) $query->whereDate('created_at', '<=', $request->date_to);
+        if ($request->filled('role_id')) {
+            $query->whereHas('assignedUser', function ($q) use ($request) {
+                $q->where('role_id', $request->role_id);
+            });
+        }
+
 
         // Sorting
         $sortField = $request->get('sort_by', 'created_at');
@@ -56,33 +72,33 @@ class LeadController extends Controller
         return LeadResource::collection($leads);
     }
 
+
     public function store(LeadRequest $request)
     {
-        $data = $request->validated();
-        $data['created_by'] = $request->user()->id;
+            $data = $request->validated();
 
-        if ($request->hasFile('business_card')) {
-            $data['business_card_path'] = $request->file('business_card')->store('business-cards', 'public');
-        }
+            $data['created_by'] = auth()->id();
 
-        $lead = Lead::create($data);
+            $data['property_areas'] = $request->property_areas;
 
-        LeadActivityLog::create([
-            'lead_id' => $lead->id,
-            'user_id' => $request->user()->id,
-            'action' => 'created',
-            'description' => 'Lead created by ' . $request->user()->name,
-        ]);
+            $data['remark'] = $request->filled('remark')
+                ? [[
+                    'remark' => $request->remark,
+                    'user_id' => auth()->id(),
+                ]]
+                : [];
 
-        // Notify assigned user
-        if ($lead->assigned_user_id && $lead->assigned_user_id !== $request->user()->id) {
-            $lead->assignedUser->notify(new \App\Notifications\LeadAssigned($lead));
-        }
+            if ($request->hasFile('business_card')) {
+                $data['business_card_path'] = $request->file('business_card')
+                    ->store('business-cards', 'public');
+            }
 
-        return response()->json([
-            'lead' => new LeadResource($lead->load('assignedUser', 'createdBy')),
-            'message' => 'Lead created successfully.',
-        ], 201);
+            $lead = Lead::create($data);
+
+            return response()->json([
+                'lead' => $lead,
+                'message' => 'Lead created successfully.',
+            ]);
     }
 
     public function show(Request $request, Lead $lead)
@@ -99,50 +115,105 @@ class LeadController extends Controller
         return response()->json(['lead' => new LeadResource($lead)]);
     }
 
+
     public function update(LeadRequest $request, Lead $lead)
     {
-        $old = $lead->only(['status', 'priority', 'assigned_user_id']);
+        $old = $lead->only([
+            'status',
+            'priority',
+            'assigned_user_id',
+        ]);
+
         $data = $request->validated();
 
+        $data['wp_mobile'] = $request->wp_mobile;
+        $data['country'] = $request->country;
+        $data['state'] = $request->state;
+        $data['city'] = $request->city;
+        $data['property_type'] = $request->property_type;
+        $data['property_category'] = $request->property_category;
+        $data['property_areas'] = $request->property_areas;
+        $data['area'] = $request->area;
+        $data['preferred_location'] = $request->preferred_location;
+        $data['time_period'] = $request->time_period;
+
+        if ($request->filled('remark')) {
+
+            $remarks = is_array($lead->remark) ? $lead->remark : [];
+
+            $remarks[] = [
+                'remark' => $request->remark,
+                'user_id' => auth()->id(),
+            ];
+
+            $data['remark'] = $remarks;
+        } else {
+            unset($data['remark']);
+        }
+
         if ($request->hasFile('business_card')) {
-            if ($lead->business_card_path) Storage::disk('public')->delete($lead->business_card_path);
-            $data['business_card_path'] = $request->file('business_card')->store('business-cards', 'public');
+
+            if ($lead->business_card_path) {
+                Storage::disk('public')->delete($lead->business_card_path);
+            }
+
+            $data['business_card_path'] = $request->file('business_card')
+                ->store('business-cards', 'public');
         }
 
         $lead->update($data);
 
-        // Log status change
-        if (isset($data['status']) && $old['status'] !== $data['status']) {
+        if (
+            isset($data['status']) &&
+            $old['status'] != $data['status']
+        ) {
+
             LeadActivityLog::create([
                 'lead_id' => $lead->id,
-                'user_id' => $request->user()->id,
+                'user_id' => auth()->id(),
                 'action' => 'status_changed',
                 'description' => "Status changed from {$old['status']} to {$data['status']}",
-                'changes' => ['from' => $old['status'], 'to' => $data['status']],
+                'changes' => [
+                    'from' => $old['status'],
+                    'to' => $data['status'],
+                ],
             ]);
 
-            // Notify on status change
             if ($lead->assignedUser) {
-                $lead->assignedUser->notify(new \App\Notifications\LeadStatusChanged($lead, $old['status']));
+                $lead->assignedUser->notify(
+                    new \App\Notifications\LeadStatusChanged(
+                        $lead,
+                        $old['status']
+                    )
+                );
             }
         }
 
-        // Log reassignment
-        if (isset($data['assigned_user_id']) && $old['assigned_user_id'] !== $data['assigned_user_id']) {
+        if (
+            isset($data['assigned_user_id']) &&
+            $old['assigned_user_id'] != $data['assigned_user_id']
+        ) {
+
             LeadActivityLog::create([
                 'lead_id' => $lead->id,
-                'user_id' => $request->user()->id,
+                'user_id' => auth()->id(),
                 'action' => 'reassigned',
                 'description' => 'Lead reassigned to a new user.',
             ]);
-            $lead->fresh()->assignedUser?->notify(new \App\Notifications\LeadAssigned($lead));
+
+            $lead->fresh()->assignedUser?->notify(
+                new \App\Notifications\LeadAssigned($lead)
+            );
         }
 
         return response()->json([
-            'lead' => new LeadResource($lead->load('assignedUser', 'createdBy')),
+            'lead' => new LeadResource(
+                $lead->fresh()->load('assignedUser', 'createdBy')
+            ),
             'message' => 'Lead updated successfully.',
         ]);
     }
+
 
     public function destroy(Lead $lead)
     {
@@ -170,14 +241,24 @@ class LeadController extends Controller
 
     public function export(Request $request, string $format)
     {
-        $leads = Lead::with('assignedUser:id,name')->get();
+        $leads = Lead::with([
+            'assignedUser:id,name',
+            'countryRelation:id,name',
+            'stateRelation:id,name',
+            'cityRelation:id,city',           
+            'propertyTypeRelation:id,name',
+            'propertyCategoryRelation:id,name',
+        ])->get();
 
         if ($format === 'csv') {
             return $this->exportCsv($leads);
         }
 
-        return response()->json(['message' => 'Format not supported.'], 400);
+        return response()->json([
+            'message' => 'Format not supported.'
+        ], 400);
     }
+  
 
     private function exportCsv($leads)
     {
@@ -187,15 +268,107 @@ class LeadController extends Controller
         ];
 
         $callback = function () use ($leads) {
+
             $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['ID', 'Name', 'Company', 'Email', 'Phone', 'Status', 'Priority', 'Source', 'Assigned To', 'Budget', 'Created At']);
+
+            // CSV Header
+            fputcsv($handle, [
+                'ID',
+                'Name',
+                'Company',
+                'Email',
+                'Phone',
+                'WhatsApp No.',
+                'Address',
+                'Industry',
+                'Lead Source',
+                'Other Source',
+                'Campaign',
+                'Interested Product',
+                'Budget',
+                'Priority',
+                'Status',
+                'Assigned To',
+                'Country',
+                'State',
+                'City',
+                'Property Type',
+                'Property Category',
+                'Property Areas',
+                'Preferred Location',
+                'Expected Purchase Date',
+                'Follow Up Date',
+                'Remark',
+                'Tags',
+                'Lead Score',
+                'Created At',
+            ]);
+
             foreach ($leads as $lead) {
+
+                // Property Areas
+                $propertyAreas = is_array($lead->property_areas)
+                    ? implode(', ', $lead->property_areas)
+                    : ($lead->property_areas ?? '');
+
+                // Remark
+                $remark = '';
+                if (is_array($lead->remark)) {
+                    $remark = collect($lead->remark)
+                        ->map(function ($item) {
+                            if (is_array($item)) {
+                                return $item['remark'] ?? '';
+                            }
+
+                            return $item;
+                        })
+                        ->filter()
+                        ->implode(' | ');
+                } else {
+                    $remark = $lead->remark ?? '';
+                }
+
+                // Tags
+                $tags = is_array($lead->tags)
+                    ? implode(', ', $lead->tags)
+                    : ($lead->tags ?? '');
+
                 fputcsv($handle, [
-                    $lead->id, $lead->name, $lead->company, $lead->email, $lead->phone,
-                    $lead->status, $lead->priority, $lead->lead_source,
-                    $lead->assignedUser?->name, $lead->budget, $lead->created_at->format('Y-m-d'),
+                    $lead->id,
+                    $lead->name,
+                    $lead->company,
+                    $lead->email,
+                    $lead->phone,
+                    $lead->wp_mobile,
+                    $lead->address,
+                    $lead->industry,
+                    $lead->lead_source,
+                    $lead->other_source,
+                    $lead->campaign,
+                    $lead->interested_product,
+                    $lead->budget,
+                    ucfirst($lead->priority ?? ''),
+                    ucfirst($lead->status ?? ''),
+                    $lead->assignedUser?->name ?? '',
+
+                    // Export names instead of IDs
+                    $lead->countryRelation?->name ?? '',
+                    $lead->stateRelation?->name ?? '',
+                    $lead->cityRelation?->city ?? '',
+                    $lead->propertyTypeRelation?->name ?? '',
+                    $lead->propertyCategoryRelation?->name ?? '',
+
+                    $propertyAreas,
+                    $lead->preferred_location,
+                    $lead->time_period,
+                    optional($lead->follow_up_date)->format('Y-m-d H:i'),
+                    $remark,
+                    $tags,
+                    $lead->lead_score,
+                    optional($lead->created_at)->format('Y-m-d H:i:s'),
                 ]);
             }
+
             fclose($handle);
         };
 
@@ -248,159 +421,254 @@ class LeadController extends Controller
         return response()->json(['document' => $doc->load('user:id,name'), 'message' => 'Document uploaded.'], 201);
     }
 
+
+    private function findIdByName($model, $value)
+    {
+        if (empty($value)) {
+            return null;
+        }
+
+        $search = strtolower(trim($value));
+        $search = preg_replace('/\s+/', ' ', $search);
+        $search = preg_replace('/[^a-z0-9 ]/', '', $search);
+
+        return $model::all()->first(function ($item) use ($search, $model) {
+
+            // Cities table uses 'city' column, others use 'name'
+            $column = $model === City::class ? 'city' : 'name';
+
+            $name = strtolower(trim($item->{$column}));
+
+            $name = preg_replace('/\s+/', ' ', $name);
+            $name = preg_replace('/[^a-z0-9 ]/', '', $name);
+
+            return $name === $search;
+
+        })?->id;
+    }
+
     public function importCsv(Request $request)
     {
         $request->validate([
             'file' => 'required|file|mimes:csv,txt|max:5120',
         ]);
 
-        $file = $request->file('file');
-        $path = $file->getRealPath();
+        $handle = fopen($request->file('file')->getRealPath(), 'r');
 
-        $handle = fopen($path, 'r');
         if (!$handle) {
-            return response()->json(['message' => 'Failed to read CSV file.'], 400);
+            return response()->json([
+                'message' => 'Unable to read CSV file.'
+            ], 400);
         }
 
-        $headerRow = fgetcsv($handle, 1000, ',');
-        if (!$headerRow) {
+        $header = fgetcsv($handle);
+
+        if (!$header) {
             fclose($handle);
-            return response()->json(['message' => 'CSV file contains no headers.'], 400);
+
+            return response()->json([
+                'message' => 'CSV file is empty.'
+            ], 400);
         }
 
-        // Normalize headers
-        $headers = array_map(function($h) {
-            return strtolower(trim(str_replace(' ', '_', $h)));
-        }, $headerRow);
+        // Normalize Header
+        $headers = array_map(function ($value) {
 
-        $nameIndex = array_search('name', $headers);
-        if ($nameIndex === false) {
-            fclose($handle);
-            return response()->json(['message' => 'Missing required column "Name".'], 400);
-        }
+            $value = strtolower(trim($value));
+            $value = str_replace([' ', '-', '.'], '_', $value);
+
+            return preg_replace('/_+/', '_', $value);
+
+        }, $header);
+
+        
+
+        $users = User::all();
 
         $imported = 0;
         $duplicates = 0;
         $failed = 0;
 
-        $users = \App\Models\User::all();
-        $currentUserId = auth()->id();
+        while (($row = fgetcsv($handle)) !== false) {
 
-        while (($row = fgetcsv($handle, 1000, ',')) !== false) {
-            if (empty(array_filter($row))) {
+            if (!array_filter($row)) {
                 continue;
             }
 
             $data = [];
-            foreach ($headers as $index => $colName) {
-                $data[$colName] = $row[$index] ?? null;
+
+            foreach ($headers as $index => $column) {
+                $data[$column] = $row[$index] ?? null;
             }
+
+
 
             $name = trim($data['name'] ?? '');
             $email = trim($data['email'] ?? '');
             $phone = trim($data['phone'] ?? '');
 
-            if (empty($name)) {
+            if ($name == '') {
                 $failed++;
                 continue;
             }
 
-            $isDuplicate = false;
-            if (!empty($email)) {
-                $isDuplicate = Lead::where('email', $email)->exists();
-            }
-            if (!$isDuplicate && !empty($phone)) {
-                $isDuplicate = Lead::where('phone', $phone)->exists();
-            }
+            // Duplicate Check
+            $duplicate = Lead::query()
+                ->when($email, fn($q) => $q->orWhere('email', $email))
+                ->when($phone, fn($q) => $q->orWhere('phone', $phone))
+                ->exists();
 
-            if ($isDuplicate) {
+            if ($duplicate) {
                 $duplicates++;
                 continue;
             }
 
-            $assignedUserId = null;
-            $assignedVal = trim($data['assigned_user'] ?? '');
-            if (!empty($assignedVal)) {
-                $matchedUser = $users->first(function($u) use ($assignedVal) {
-                    return strcasecmp($u->name, $assignedVal) === 0 || strcasecmp($u->email, $assignedVal) === 0;
+            // Assigned User
+            $assignedUser = null;
+
+            if (!empty($data['assigned_to'])) {
+
+                $user = $users->first(function ($u) use ($data) {
+
+                    return strtolower($u->name) == strtolower($data['assigned_to'])
+                        || strtolower($u->email) == strtolower($data['assigned_to']);
+
                 });
-                if ($matchedUser) {
-                    $assignedUserId = $matchedUser->id;
-                }
+
+                $assignedUser = $user?->id;
             }
 
-            $budget = null;
-            if (isset($data['budget']) && $data['budget'] !== '') {
-                $budget = (float) filter_var($data['budget'], FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
-            }
+            // Follow Up Date
+            $followUp = null;
 
-            $followUpDate = null;
-            if (!empty($data['follow-up_date']) || !empty($data['follow_up_date'])) {
-                $rawDate = $data['follow-up_date'] ?? $data['follow_up_date'];
+            if (!empty($data['follow_up_date'])) {
+
                 try {
-                    $followUpDate = \Carbon\Carbon::parse(trim($rawDate));
+                    
+                    $followUp = new Carbon($data['follow_up_date']);
                 } catch (\Exception $e) {
-                    // Ignore format error
                 }
             }
 
+            // Tags
             $tags = [];
+
             if (!empty($data['tags'])) {
                 $tags = array_map('trim', explode(',', $data['tags']));
             }
 
-            $priority = strtolower(trim($data['priority'] ?? 'medium'));
+            // Property Areas
+            $propertyAreas = [];
+
+            if (!empty($data['property_areas'])) {
+                $propertyAreas = array_map('trim', explode(',', $data['property_areas']));
+            }
+
+            // Remark
+            $remark = [];
+
+            if (!empty($data['remark'])) {
+
+                $remark[] = [
+                    'remark' => trim($data['remark']),
+                    'created_at' => now()->toDateTimeString()
+                ];
+            }
+
+            // Priority
+            $priority = strtolower($data['priority'] ?? 'medium');
+
             if (!in_array($priority, ['low', 'medium', 'high'])) {
                 $priority = 'medium';
             }
 
-            $status = strtolower(trim($data['status'] ?? 'new'));
-            if (!in_array($status, ['new', 'contacted', 'qualified', 'proposal', 'negotiation', 'won', 'lost'])) {
+            // Status
+            $status = strtolower($data['status'] ?? 'new');
+
+            if (!in_array($status, [
+                'new',
+                'contacted',
+                'qualified',
+                'proposal',
+                'negotiation',
+                'won',
+                'lost'
+            ])) {
                 $status = 'new';
             }
 
-            \Illuminate\Support\Facades\DB::beginTransaction();
+            DB::beginTransaction();
+
             try {
+
                 $lead = Lead::create([
+
                     'name' => $name,
                     'company' => $data['company'] ?? null,
                     'email' => $email ?: null,
                     'phone' => $phone ?: null,
+                    'wp_mobile' => $data['whatsapp_no'] ?? null,
+
                     'address' => $data['address'] ?? null,
                     'industry' => $data['industry'] ?? null,
-                    'lead_source' => $data['lead_source'] ?? 'CSV Import',
+
+                    'lead_source' => $data['lead_source'] ?? null,
+                    'other_source' => $data['other_source'] ?? null,
+
                     'campaign' => $data['campaign'] ?? null,
                     'interested_product' => $data['interested_product'] ?? null,
-                    'budget' => $budget,
+
+                    'budget' => $data['budget'] ?? null,
+
                     'priority' => $priority,
                     'status' => $status,
-                    'assigned_user_id' => $assignedUserId,
-                    'created_by' => $currentUserId,
-                    'follow_up_date' => $followUpDate,
+
+                    'assigned_user_id' => $assignedUser,
+                    'created_by' => auth()->id(),
+
+                   'country' => $this->findIdByName(Country::class, $data['country'] ?? null),
+
+                    'state' => $this->findIdByName(State::class, $data['state'] ?? null),
+
+                    'city' => $this->findIdByName(City::class, $data['city'] ?? null),
+
+                    'property_type' => $this->findIdByName(PropertyType::class, $data['property_type'] ?? null),
+
+                    'property_category' => $this->findIdByName(PropertyCategory::class, $data['property_category'] ?? null),
+
+                    'property_areas' => $propertyAreas,
+
+                    'preferred_location' => $data['preferred_location'] ?? null,
+
+                    'time_period' => $data['expected_purchase_date']
+                        ?? $data['time_period']
+                        ?? null,
+
+                    'follow_up_date' => $followUp,
+
                     'tags' => $tags,
+
+                    'remark' => $remark,
                 ]);
 
                 LeadActivityLog::create([
                     'lead_id' => $lead->id,
-                    'user_id' => $currentUserId,
+                    'user_id' => auth()->id(),
                     'action' => 'created',
-                    'description' => 'Lead imported from CSV file.',
+                    'description' => 'Lead imported from CSV.',
                 ]);
 
-                $noteContent = trim($data['notes'] ?? $data['note'] ?? '');
-                if (!empty($noteContent)) {
-                    LeadNote::create([
-                        'lead_id' => $lead->id,
-                        'user_id' => $currentUserId,
-                        'note' => $noteContent,
-                    ]);
-                }
+                DB::commit();
 
-                \Illuminate\Support\Facades\DB::commit();
                 $imported++;
+
             } catch (\Exception $e) {
-                \Illuminate\Support\Facades\DB::rollBack();
+
+                DB::rollBack();
+
                 $failed++;
+
+                \Log::error($e->getMessage());
             }
         }
 
@@ -411,7 +679,28 @@ class LeadController extends Controller
             'imported' => $imported,
             'duplicates' => $duplicates,
             'failed' => $failed,
-            'message' => "CSV Import complete. Imported {$imported} leads, skipped {$duplicates} duplicates, failed {$failed} rows."
+            'message' => "Imported {$imported} leads, skipped {$duplicates} duplicates, failed {$failed} rows."
         ]);
     }
+
+    public function bulkSiteVisit(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'integer|exists:leads,id',
+            'site_visit' => 'required|string',
+        ]);
+
+        Lead::whereIn('id', $request->ids)
+            ->update([
+                'site_visit' => $request->site_visit,
+            ]);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Site visit updated for ' . count($request->ids) . ' leads.',
+        ]);
+    }
+
+
 }

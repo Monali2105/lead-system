@@ -6,7 +6,7 @@ import {
   InputLabel, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   TablePagination, Chip, IconButton, Checkbox, Tooltip, Menu, MenuItem as MuiMenuItem,
   InputAdornment, Skeleton, Avatar, Stack, Dialog, DialogTitle, DialogContent,
-  DialogActions, Grid, Autocomplete, Snackbar, Alert, CircularProgress,
+  DialogActions, Grid, Autocomplete, Snackbar, Alert, CircularProgress, FormControlLabel
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import SearchIcon from '@mui/icons-material/Search';
@@ -21,6 +21,7 @@ import UploadFileIcon from '@mui/icons-material/UploadFile';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { useForm, Controller } from 'react-hook-form';
 import api from '../../services/api';
+import FormHelperText from "@mui/material/FormHelperText";
 
 const STATUS_COLORS = {
   new: '#3b82f6', contacted: '#8b5cf6', qualified: '#10b981',
@@ -30,38 +31,336 @@ const PRIORITY_COLORS = { low: '#94a3b8', medium: '#f59e0b', high: '#ef4444' };
 
 const STATUSES = ['new','contacted','qualified','proposal','negotiation','won','lost'];
 const PRIORITIES = ['low','medium','high'];
-const SOURCES = ['Website','Referral','Cold Call','LinkedIn','Email Campaign','Trade Show','Social Media'];
+const SOURCES = ['Website','Referral','Cold Call','LinkedIn','Email Campaign','Trade Show','Social Media','Other'];
 
-function LeadFormDialog({ open, onClose, lead, users, onSaved }) {
-  const { register, handleSubmit, control, reset, formState: { errors } } = useForm();
+function LeadFormDialog({ open, onClose, lead, users ,  onSaved,}) {
+// const {
+//   control,
+//   register,
+//   handleSubmit,
+//   setValue,
+//   getValues,
+//   reset,
+//   setError: setFormError,
+//   formState: { errors },
+// } = useForm();
+
+
+const {
+  control,
+  handleSubmit,
+  register,
+  setValue,
+  getValues,
+  setError : setFormError,
+  reset,
+  formState: { errors },
+} = useForm({
+  defaultValues: {
+    phone: "",
+    email: "",
+    wp_mobile: "",
+  },
+});
+
+  const [toast, setToast] = useState({
+  open: false,
+  message: "",
+  severity: "success",
+});
+
+  const [countries, setCountries] = useState([]);
+  const [states, setStates] = useState([]);
+  const [cities, setCities] = useState([]);
+  const [loadingCities, setLoadingCities] = useState(false);
+
+  const [propertyCategory, setPropertyCategory] = useState([]);
+  const [loadingCategory, setLoadingCategory] = useState(false);
+  
+  const [propertyType, setPropertyType] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const [loadingPropertyType, setLoadingPropertyType] = useState(false);
+  const [error, setError] = useState("");
+  const [apiError, setApiError] = useState("");
+
+  const [selectedPropertyType, setSelectedPropertyType] = useState("");
+  const [propertyArea, setPropertyArea] = useState([]);
+
+  const [selectedSource, setSelectedSource] = useState("");
+
+  // const [value, setValue] = useState("");
+  const [sameAsPhone, setSameAsPhone] = useState(false);
+
+  const [showNewRemark, setShowNewRemark] = useState(false);
+  const [bulkSiteDialog, setBulkSiteDialog] = useState(false);
+  const [siteIds, setSiteIds] = useState([]);
+
+
+  const fetchPropertyType = useCallback(async () => {
+    setLoadingPropertyType(true);
+    setError(null);
+    try {
+      const [ur, rr] = await Promise.all([api.get('/property-type')]);
+      setPropertyType(ur.data.property || []);
+    } catch (e) {
+      console.error('Failed to load type:', e);
+      setError('Failed to fetch data from the server. Please ensure the backend server is running.');
+    } finally {
+      setLoadingPropertyType(false);
+    }
+  }, []);
+
+
+  const fetchCategory = useCallback(async (propertyTypeId = "") => {
+    setLoadingCategory(true);
+
+    try {
+      const url = propertyTypeId
+        ? `/property-category?property_type_id=${propertyTypeId}`
+        : "/property-category";
+
+      const res = await api.get(url);
+
+      setPropertyCategory(res.data.property || []);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoadingCategory(false);
+    }
+  }, []);
+
+
+
+const fetchAreas = async (propertyCategoryId = "") => {
+  const res = await api.get("/property-areas", {
+    params: {
+      property_category_id: propertyCategoryId,
+    },
+  });
+
+  setPropertyArea(res.data.areas || []);
+};
+
 
   useEffect(() => {
-    if (open) {
-      if (lead) {
-        const formattedLead = { ...lead };
-        if (formattedLead.follow_up_date) {
-          formattedLead.follow_up_date = formattedLead.follow_up_date.replace(' ', 'T').substring(0, 16);
-        }
-        reset(formattedLead);
-      } else {
-        reset({ status: 'new', priority: 'medium', follow_up_date: '' });
-      }
-    }
-  }, [open, lead]);
+    fetchPropertyType();
+    fetchCategory(); 
+    fetchAreas();
+  }, []);
 
-  const onSubmit = async (data) => {
+
+useEffect(() => {
+  if (!open) return;
+
+  if (lead) {
+    const formattedLead = {
+      ...lead,
+
+      follow_up_date: lead.follow_up_date
+        ? lead.follow_up_date.substring(0, 16)
+        : "",
+
+      state: lead.state ?? lead.state_id ?? "",
+      city: lead.city ?? lead.city_id ?? "",
+
+      assigned_user_id: lead.assigned_user_id ?? "",
+
+      property_type_id:
+        lead.property_type ??
+        lead.property_type_id ??
+        "",
+
+      property_category_id:
+        lead.property_category ??
+        lead.property_category_id ??
+        "",
+
+      area: lead.property_areas ?? lead.area ?? [],
+
+      // IMPORTANT: Always keep remark empty in the form
+      remark: "",
+    };
+
+    reset(formattedLead);
+
+    if (formattedLead.state) {
+      fetchCities(formattedLead.state);
+    }
+
+    if (formattedLead.property_type_id) {
+      fetchCategory(formattedLead.property_type_id);
+
+      const selected = propertyType.find(
+        (item) => Number(item.id) === Number(formattedLead.property_type_id)
+      );
+
+      setSelectedPropertyType(selected?.name || "");
+    }
+
+    if (formattedLead.property_category_id) {
+      fetchAreas(formattedLead.property_category_id);
+    }
+  } else {
+    reset({
+      status: "new",
+      priority: "medium",
+      follow_up_date: "",
+      remark: "",
+    });
+  }
+}, [open, lead, propertyType]);
+
+// const onSubmit = async (data) => {
+//   try {
+//     let response;
+
+//     if (lead?.id) {
+//       response = await api.put(`/leads/${lead.id}`, data);
+//     } else {
+//       response = await api.post("/leads", data);
+//     }
+
+//     // Success message
+//     setToast({
+//       open: true,
+//       severity: "success",
+//       message: response.data.message || "Lead saved successfully.",
+//     });
+
+//     onSaved?.();
+//     reset();
+//     onClose();
+//   } 
+//  catch (err) {
+//   if (err.response?.status === 422) {
+//     const errors = err.response.data.errors || {};
+
+//    Object.entries(errors).forEach(([field, messages]) => {
+//   console.log(field, messages[0]);
+
+//   setError(field, {
+//     type: "server",
+//     message: messages[0],
+//     shouldFocus: true,
+//   });
+// });
+//     setToast({
+//       open: true,
+//       severity: "error",
+//       message: err.response.data.message,
+//     });
+
+//     return;
+//   }
+
+//   setToast({
+//     open: true,
+//     severity: "error",
+//     message: "Something went wrong.",
+//   });
+// }
+// };
+
+
+const onSubmit = async (data) => {
+  try {
+    let response;
+
+    if (lead?.id) {
+      response = await api.put(`/leads/${lead.id}`, data);
+    } else {
+      response = await api.post("/leads", data);
+    }
+
+    // Success
+    setToast({
+      open: true,
+      severity: "success",
+      message: response.data.message || "Lead saved successfully.",
+    });
+
+    reset();
+    onSaved?.();
+    onClose();
+
+  } catch (err) {
+    console.error(err);
+
+    if (err.response?.status === 422) {
+      const validationErrors = err.response.data.errors || {};
+
+      // Set server-side validation errors
+      Object.entries(validationErrors).forEach(([field, messages]) => {
+        setFormError(field, {
+          type: "server",
+          message: messages[0],
+        });
+      });
+
+      // Show toast
+      setToast({
+        open: true,
+        severity: "error",
+        message: err.response.data.message || "Validation failed.",
+      });
+
+      return;
+    }
+
+    setToast({
+      open: true,
+      severity: "error",
+      message: err.response?.data?.message || "Something went wrong.",
+    });
+  }
+};
+
+
+
+  const fetchStates= async () => {
     try {
-      if (lead?.id) {
-        await api.put(`/leads/${lead.id}`, data);
-      } else {
-        await api.post('/leads', data);
-      }
-      onSaved();
-      onClose();
-    } catch (err) {
-      console.error(err);
+      setLoading(true);
+
+      const [rr, pr] = await Promise.all([
+        api.get("/states"),
+      ]);
+
+      setStates(rr.data.states);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchStates();
+  }, []);
+
+
+  const fetchCities = async (stateId = "") => {
+    try {
+      setLoadingCities(true);
+
+      const url = stateId
+        ? `/cities?state_id=${stateId}`
+        : "/cities";
+
+      const response = await api.get(url);
+
+      setCities(response.data.cities);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoadingCities(false);
+    }
+  };
+
+  useEffect(() =>{
+    fetchCities();
+  },[]);
+
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
@@ -69,62 +368,685 @@ function LeadFormDialog({ open, onClose, lead, users, onSaved }) {
       <form onSubmit={handleSubmit(onSubmit)}>
         <DialogContent dividers>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={6}><TextField {...register('name', { required: true })} label="Full Name *" fullWidth error={!!errors.name} /></Grid>
-            <Grid item xs={12} md={6}><TextField {...register('company')} label="Company" fullWidth /></Grid>
-            <Grid item xs={12} md={6}><TextField {...register('email')} label="Email" type="email" fullWidth /></Grid>
-            <Grid item xs={12} md={6}><TextField {...register('phone')} label="Phone" fullWidth /></Grid>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Status</InputLabel>
-                <Controller name="status" control={control} defaultValue="new"
-                  render={({ field }) => (
-                    <Select {...field} label="Status">
-                      {STATUSES.map(s => <MenuItem key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</MenuItem>)}
-                    </Select>
-                  )} />
-              </FormControl>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <TextField
+              {...register('name', {
+                required: 'Full Name is mandatory',
+              })}
+              label="Full Name *"
+              fullWidth
+              error={!!errors.name}
+              helperText={errors.name?.message}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 4 }}>
+            <TextField
+              {...register('company')}
+              label="Company"
+              fullWidth
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 4 }}>
+            <TextField
+              {...register('email', {
+                required: 'Email is mandatory',
+              })}
+              label="Email *"
+              type="email"
+              fullWidth
+              error={!!errors.email}
+              helperText={errors.email?.message}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, md: 3 }}>
+            <Controller
+              name="phone"
+              control={control}
+              defaultValue=""
+              rules={{
+                required: "Phone number is mandatory",
+                pattern: {
+                  value: /^[0-9]{10}$/,
+                  message: "Mobile number must be exactly 10 digits",
+                },
+              }}
+              // render={({ field, fieldState: { error } }) => (
+              //   <TextField
+              //     {...field}
+              //     label="Mobile No. *"
+              //     fullWidth
+              //     error={!!error}
+              //     helperText={error?.message}
+              //     inputProps={{
+              //       maxLength: 10,
+              //       inputMode: "numeric",
+              //     }}
+              //     onChange={(e) => {
+              //       // Allow only numbers and maximum 10 digits
+              //       const value = e.target.value.replace(/\D/g, "").slice(0, 10);
+
+              //       field.onChange(value);
+
+              //       if (sameAsPhone) {
+              //         setValue("wp_mobile", value);
+              //       }
+              //     }}
+              //   />
+              // )}
+              render={({ field }) => (
+              <TextField
+                  {...field}
+                  label="Mobile No. *"
+                  fullWidth
+                  error={!!errors.phone}
+                  helperText={errors.phone?.message}
+                  inputProps={{
+                      maxLength: 10,
+                      inputMode: "numeric",
+                  }}
+                  onChange={(e) => {
+                      const value = e.target.value.replace(/\D/g, "").slice(0, 10);
+                      field.onChange(value);
+
+                      if (sameAsPhone) {
+                          setValue("wp_mobile", value);
+                      }
+                  }}
+              />
+          )}
+            />
+          </Grid>
+          
+          <Grid size={{ xs: 12, md: 3 }}>
+            <Controller
+              name="wp_mobile"
+              control={control}
+              defaultValue=""
+              rules={{
+                pattern: {
+                  value: /^[0-9]{10}$/,
+                  message: "WhatsApp number must be exactly 10 digits",
+                },
+              }}
+              render={({ field, fieldState: { error } }) => (
+                <TextField
+                  {...field}
+                  label="WhatsApp Mobile No."
+                  fullWidth
+                  disabled={sameAsPhone}
+                  error={!!error}
+                  helperText={error?.message}
+                  inputProps={{
+                    maxLength: 10,
+                    inputMode: "numeric",
+                  }}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, "").slice(0, 10);
+                    field.onChange(value);
+                  }}
+                />
+              )}
+            />
+
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={sameAsPhone}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setSameAsPhone(checked);
+
+                    if (checked) {
+                      const phone = getValues("phone");
+                      setValue("wp_mobile", phone, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      });
+                    } else {
+                      setValue("wp_mobile", "", {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      });
+                    }
+                  }}
+                />
+              }
+              label="Same as Phone"
+            />
+          </Grid>
+
+
+          <Grid size={{ xs: 12, md: 3 }}>
+            <Controller
+              name="state"
+              control={control}
+              rules={{ required: "State is mandatory" }}
+              render={({ field, fieldState: { error } }) => (
+                <Autocomplete
+                  options={states}
+                  getOptionLabel={(option) => option.name || ""}
+                  value={states.find((s) => s.id === field.value) || null}
+                  onChange={(_, value) => {
+                    // Update state
+                    field.onChange(value?.id ?? "");
+
+                    // Clear selected city
+                    setValue("city", "");
+
+                    if (value) {
+                      fetchCities(value.id);
+                    } else {
+                      setCities([]); // Clear city list when state is cleared
+                    }
+                  }}
+                  isOptionEqualToValue={(option, value) => option.id === value.id}
+                  ListboxProps={{
+                    style: {
+                      maxHeight: 250,
+                    },
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="State *"
+                      error={!!error}
+                      helperText={error?.message}
+                    />
+                  )}
+                />
+              )}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12, md: 3 }}>
+              <Controller
+                name="city"
+                control={control}
+                defaultValue=""
+                rules={{
+                  required: "City is mandatory",
+                }}
+                render={({ field, fieldState: { error } }) => (
+                  <Autocomplete
+                    options={cities}
+                    getOptionLabel={(option) => option.city || ""}
+                    value={cities.find((c) => c.id === field.value) || null}
+                    onChange={(_, value) => {
+                      field.onChange(value?.id || "");
+                    }}
+                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                    ListboxProps={{
+                      style: {
+                        maxHeight: 250,
+                      },
+                    }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="City *"
+                        error={!!error}
+                        helperText={error?.message}
+                      />
+                    )}
+                  />
+                )}
+              />
             </Grid>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Priority</InputLabel>
-                <Controller name="priority" control={control} defaultValue="medium"
-                  render={({ field }) => (
-                    <Select {...field} label="Priority">
-                      {PRIORITIES.map(p => <MenuItem key={p} value={p}>{p.charAt(0).toUpperCase() + p.slice(1)}</MenuItem>)}
+
+
+            <Grid size={{ xs: 12, md: 3 }}>
+              <Controller
+                name="status"
+                control={control}
+                defaultValue=""
+                rules={{
+                  required: "Status is mandatory",
+                }}
+                render={({ field, fieldState: { error } }) => (
+                  <FormControl fullWidth error={!!error}>
+                    <InputLabel>Status *</InputLabel>
+
+                    <Select
+                      {...field}
+                      label="Status *"
+                      value={field.value || ""}
+                    >
+                      {STATUSES.map((s) => (
+                        <MenuItem key={s} value={s}>
+                          {s.charAt(0).toUpperCase() + s.slice(1)}
+                        </MenuItem>
+                      ))}
                     </Select>
-                  )} />
-              </FormControl>
+
+                    <FormHelperText>{error?.message}</FormHelperText>
+                  </FormControl>
+                )}
+              />
             </Grid>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Lead Source</InputLabel>
-                <Controller name="lead_source" control={control}
-                  render={({ field }) => (
-                    <Select {...field} label="Lead Source">
-                      {SOURCES.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+            <Grid size={{ xs: 12, md: 3 }}>
+              <Controller
+                name="priority"
+                control={control}
+                defaultValue=""
+                rules={{
+                  required: "Priority is mandatory",
+                }}
+                render={({ field, fieldState: { error } }) => (
+                  <FormControl fullWidth error={!!error}>
+                    <InputLabel>Priority *</InputLabel>
+
+                    <Select
+                      {...field}
+                      label="Priority *"
+                      value={field.value || ""}
+                    >
+                      {PRIORITIES.map((p) => (
+                        <MenuItem key={p} value={p}>
+                          {p.charAt(0).toUpperCase() + p.slice(1)}
+                        </MenuItem>
+                      ))}
                     </Select>
-                  )} />
-              </FormControl>
+
+                    <FormHelperText>{error?.message}</FormHelperText>
+                  </FormControl>
+                )}
+              />
             </Grid>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Assign To</InputLabel>
-                <Controller name="assigned_user_id" control={control}
+            {/* <Grid size={{ xs: 12, md: 3 }}>
+              <Controller
+                name="lead_source"
+                control={control}
+                defaultValue={null}
+                render={({ field }) => (
+                  <Autocomplete
+                    options={SOURCES}
+                    value={field.value || null}
+                    onChange={(_, value) => field.onChange(value)}
+                    ListboxProps={{
+                      style: {
+                        maxHeight: 250,
+                      },
+                    }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="Lead Source"
+                      />
+                    )}
+                  />
+                )}
+              />
+            </Grid> */}
+
+            <Grid size={{ xs: 12, md: 3 }}>
+                <Controller
+                  name="lead_source"
+                  control={control}
+                  defaultValue=""
                   render={({ field }) => (
-                    <Select {...field} label="Assign To" value={field.value || ''}>
-                      {users.length === 0 ? (
-                        <MenuItem disabled value="">Loading users...</MenuItem>
-                      ) : (
-                        users.map(u => <MenuItem key={u.id} value={u.id}>{u.name}</MenuItem>)
+                    <Autocomplete
+                      options={SOURCES}
+                      value={field.value || null}
+                      onChange={(_, value) => {
+                        field.onChange(value);
+                        setSelectedSource(value || "");
+                      }}
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          label="Lead Source"
+                        />
                       )}
-                    </Select>
-                  )} />
-              </FormControl>
+                    />
+                  )}
+                />
+              </Grid>
+
+              {selectedSource === "Other" && (
+                <Grid size={{ xs: 12, md: 3 }}>
+                  <Controller
+                    name="other_source"
+                    control={control}
+                    defaultValue=""
+                    rules={{
+                      required: "Other Source is mandatory",
+                    }}
+                    render={({ field, fieldState: { error } }) => (
+                      <TextField
+                        {...field}
+                        label="Other Source *"
+                        fullWidth
+                        error={!!error}
+                        helperText={error?.message}
+                      />
+                    )}
+                  />
+                </Grid>
+              )}
+                          
+            <Grid size={{ xs: 12, md: 3 }}>
+              <Controller
+                name="assigned_user_id"
+                control={control}
+                defaultValue={null}
+                render={({ field }) => (
+                  <Autocomplete
+                    options={users}
+                    loading={users.length === 0}
+                    getOptionLabel={(option) => option.name || ""}
+                    value={users.find((u) => u.id === field.value) || null}
+                    onChange={(_, value) => {
+                      field.onChange(value?.id ?? null);
+                    }}
+                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                    ListboxProps={{
+                      style: {
+                        maxHeight: 250,
+                      },
+                    }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="Assign To"
+                      />
+                    )}
+                  />
+                )}
+              />
             </Grid>
-            <Grid item xs={12} md={6}><TextField {...register('budget')} label="Budget" type="number" fullWidth /></Grid>
-            <Grid item xs={12} md={6}><TextField {...register('interested_product')} label="Interested Product" fullWidth /></Grid>
-            <Grid item xs={12} md={6}><TextField {...register('follow_up_date')} label="Follow-up Date" type="datetime-local" fullWidth slotProps={{ inputLabel: { shrink: true } }} /></Grid>
-            <Grid item xs={12}><TextField {...register('address')} label="Address" fullWidth multiline rows={2} /></Grid>
+          <Grid size={{ xs: 12, md: 3 }}>
+            <Controller
+              name="budget"
+              control={control}
+              defaultValue=""
+              rules={{
+                required: "Budget Range is mandatory",
+              }}
+              render={({ field, fieldState: { error } }) => (
+                <Autocomplete
+                  options={[
+                    "50 LPA - 1 Cr",
+                    "1 Cr - 2 Cr",
+                    "2 Cr - 3 Cr",
+                    "3 Cr - 4 Cr",
+                    "4 Cr - 5 Cr",
+                    "Above 5 Cr",
+                  ]}
+                  value={field.value || null}
+                  onChange={(_, value) => {
+                    field.onChange(value || "");
+                  }}
+                  ListboxProps={{
+                    style: {
+                      maxHeight: 250,
+                    },
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Budget Range *"
+                      error={!!error}
+                      helperText={error?.message}
+                    />
+                  )}
+                />
+              )}
+            />
+          </Grid>
+            
+            
+          <Grid size={{ xs: 12, md: 3 }}>
+            <TextField
+              {...register("follow_up_date", )}
+              label="Follow-up Date "
+              type="datetime-local"
+              fullWidth
+              slotProps={{ inputLabel: { shrink: true } }}
+              // error={!!errors.follow_up_date}
+              // helperText={errors.follow_up_date?.message}
+            />
+          </Grid>
+                    
+            <Grid size={{ xs: 12, md: 3 }} >
+              <TextField
+                {...register('time_period')}
+                label="Expected Purchase Date"
+                fullWidth
+                placeholder="e.g. 3 Months"
+              />
+            </Grid>
+
+            
+          <Grid size={{ xs: 12, md: 3 }}>
+            <Controller
+              // name="property_type_id"
+              name="property_type"
+              control={control}
+              defaultValue=""
+              rules={{
+                required: "Property Type is mandatory",
+              }}
+              render={({ field, fieldState: { error } }) => (
+                <Autocomplete
+                  options={propertyType}
+                  getOptionLabel={(option) => option.name || ""}
+                  value={propertyType.find((item) => item.id === field.value) || null}
+                  isOptionEqualToValue={(option, value) => option.id === value.id}
+                  onChange={(_, value) => {
+                    field.onChange(value?.id || "");
+
+                    setSelectedPropertyType(value?.name || "");
+
+                    setValue("property_category_id", "");
+                    setValue("area", value?.name === "Residential" ? [] : "");
+
+                    if (value?.id) {
+                      fetchCategory(value.id);
+                    }
+                  }}
+                  ListboxProps={{
+                    style: {
+                      maxHeight: 250,
+                    },
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Property Type *"
+                      error={!!error}
+                      helperText={error?.message}
+                    />
+                  )}
+                />
+              )}
+            />
+          </Grid>
+
+                  
+          <Grid size={{ xs: 12, md: 3 }}>
+            <Controller
+              // name="property_category_id"
+              name="property_category"
+              control={control}
+              defaultValue=""
+              // rules={{
+              //   required: "Property Category is mandatory",
+              // }}
+              render={({ field, fieldState: { error } }) => (
+                <Autocomplete
+                  options={propertyCategory}
+                  getOptionLabel={(option) => option.name || ""}
+                  value={
+                    propertyCategory.find(
+                      (item) => item.id === field.value
+                    ) || null
+                  }
+                  isOptionEqualToValue={(option, value) => option.id === value.id}
+                  onChange={(_, value) => {
+                    field.onChange(value?.id || "");
+
+                    setValue(
+                      "area",
+                      selectedPropertyType === "Residential" ? [] : ""
+                    );
+
+                    if (value?.id) {
+                      fetchAreas(value.id);
+                    }
+                  }}
+                  ListboxProps={{
+                    style: {
+                      maxHeight: 250,
+                    },
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Property Category"
+                      error={!!error}
+                      helperText={error?.message}
+                    />
+                  )}
+                />
+              )}
+            />
+          </Grid>
+
+                    
+          <Grid size={{ xs: 12, md: 3 }}>
+            {selectedPropertyType === "Residential" ? (
+              <Controller
+                // name="area"
+                name="property_areas"
+                control={control}
+                defaultValue={[]}
+                rules={{
+                  validate: (value) =>
+                    value?.length > 0 || "Property Variant is mandatory",
+                }}
+                render={({ field, fieldState: { error } }) => (
+                  <Autocomplete
+                    multiple
+                    options={propertyArea}
+                    getOptionLabel={(option) => option.name || ""}
+                    value={propertyArea.filter((item) =>
+                      (field.value || []).includes(item.name)
+                    )}
+                    isOptionEqualToValue={(option, value) =>
+                      option.id === value.id
+                    }
+                    onChange={(_, value) => {
+                      field.onChange(value.map((item) => item.name));
+                    }}
+                    ListboxProps={{
+                      style: {
+                        maxHeight: 100,
+                      },
+                    }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="Property Variant *"
+                        error={!!error}
+                        helperText={error?.message}
+                      />
+                    )}
+                  />
+                )}
+              />
+            ) : (
+              // <Controller
+              //   // name="area"
+              //   name='property_areas'
+              //   control={control}
+              //   defaultValue=""
+              //   rules={{
+              //     required: "Area is mandatory",
+              //   }}
+              //   render={({ field, fieldState: { error } }) => (
+              //     <TextField
+              //       {...field}
+              //       value={typeof field.value === "string" ? field.value : ""}
+              //       label="Area (Sq. Ft.) *"
+              //       fullWidth
+              //       error={!!error}
+              //       helperText={error?.message}
+              //     />
+              //   )}
+              // />
+             <Controller
+                name="property_areas"
+                control={control}
+                defaultValue={[]}
+                render={({ field, fieldState: { error } }) => (
+                  <TextField
+                    value={field.value?.[0] || ""}
+                    onChange={(e) => field.onChange([e.target.value])}
+                    label="Area (Sq. Ft.) *"
+                    fullWidth
+                    error={!!error}
+                    helperText={error?.message}
+                  />
+                )}
+              />
+            )}
+          </Grid>
+
+
+            <Grid size={{ xs: 12, md: 3 }}>
+              <TextField
+                {...register('preferred_location')}
+                label="Preferred Location"
+                fullWidth
+                multiline
+                rows={2}
+              />
+            </Grid>
+
+            <Grid size={{ xs: 12, md:3 }}>
+              {lead?.id && (
+                <>
+                  <TextField
+                    label="Previous Remark"
+                    value={
+                      Array.isArray(lead?.remark)
+                        ? lead.remark
+                            .map(
+                              (item) =>
+                                `${item.remark}`
+                            )
+                            .join("\n")
+                        : ""
+                    }
+                    fullWidth
+                    multiline
+                    rows={2}
+                    InputProps={{
+                      readOnly: true,
+                    }}
+                  />
+
+                  <IconButton
+                    color="primary"
+                    onClick={() => setShowNewRemark(true)}
+                  >
+                    <AddIcon />
+                  </IconButton>
+                </>
+              )}
+
+              {(!lead?.id || showNewRemark) && (
+                <TextField
+                  {...register("remark")}
+                  label={lead?.id ? "New Remark" : "Remark"}
+                  fullWidth
+                  multiline
+                  rows={2}
+                />
+              )}
+            </Grid>
           </Grid>
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
@@ -156,6 +1078,18 @@ export default function Leads() {
   const [users, setUsers] = useState([]);
   const [bulkStatusDialog, setBulkStatusDialog] = useState(false);
   const [bulkStatus, setBulkStatus] = useState('');
+
+  const [deleteId, setDeleteId] = useState("");
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  const [filteredLeads, setFilteredLeads] = useState([]);
+
+  const [deleteBulkId, setDeleteBulkId] = useState([]);
+  const [deleteBulkOpen, setDeleteBulkOpen] = useState(false);
+
+  const [bulkSiteDialog, setBulkSiteDialog] = useState(false);
+  const [siteIds, setSiteIds] = useState([]);
+  const [bulkSiteStatus, setBulkSiteStatus] = useState("");
 
   const canCreate = permissions.includes('leads.create');
   const canEdit = permissions.includes('leads.edit');
@@ -214,35 +1148,183 @@ export default function Leads() {
     }
   };
 
-  const fetchLeads = useCallback(async () => {
-    setLoading(true);
+  const [roles, setRoles] = useState([]);
+  const fetchUsers = async () => {
     try {
-      const params = { page: page + 1, per_page: rowsPerPage, search, ...filters };
-      const res = await api.get('/leads', { params });
-      setLeads(res.data.data);
-      setMeta(res.data.meta);
-    } catch (err) {
-      console.error(err);
+      setLoading(true);
+
+      const [rr, pr] = await Promise.all([
+        api.get("/users"),
+      ]);
+
+      setRoles(rr.data.data);
+    } catch (e) {
+      console.error(e);
     } finally {
       setLoading(false);
     }
-  }, [page, rowsPerPage, search, filters]);
+  };
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  // const fetchLeads = useCallback(async () => {
+  //   setLoading(true);
+
+  //   try {
+  //     const params = {
+  //       page: page + 1,
+  //       per_page: rowsPerPage,
+  //       assigned_user_id: filters.assigned_user_id || undefined,
+  //     };
+
+  //     const res = await api.get("/leads", { params });
+
+  //     setLeads(res.data.data);
+  //     setFilteredLeads(res.data.data); // Store original data
+  //     setMeta(res.data.meta);
+  //   } catch (err) {
+  //     console.error(err);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // }, [page, rowsPerPage]);
+
+  const fetchLeads = useCallback(async () => {
+  setLoading(true);
+
+  try {
+    const params = {
+      page: page + 1,
+      per_page: rowsPerPage,
+      assigned_user_id: filters.assigned_user_id || undefined,
+    };
+
+    const res = await api.get("/leads", { params });
+
+    setLeads(res.data.data);
+    setFilteredLeads(res.data.data);
+    setMeta(res.data.meta);
+  } catch (err) {
+    console.error(err);
+  } finally {
+    setLoading(false);
+  }
+}, [page, rowsPerPage, filters.assigned_user_id]);
+
 
   useEffect(() => { fetchLeads(); }, [fetchLeads]);
   useEffect(() => { api.get('/users').then(r => setUsers(r.data.data || [])); }, []);
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Delete this lead?')) return;
-    await api.delete(`/leads/${id}`);
-    fetchLeads();
-    setMenuAnchor(null);
+
+const filterLeads = (value, assigned = filters.assigned) => {
+  setSearch(value);
+
+  const keyword = value.toLowerCase();
+
+  let result = [...leads];
+
+  // Assigned Filter
+  if (assigned === "assigned") {
+    result = result.filter(
+      (lead) => lead.assigned_user_id !== null && lead.assigned_user_id !== ""
+    );
+  } else if (assigned === "unassigned") {
+    result = result.filter(
+      (lead) => lead.assigned_user_id === null || lead.assigned_user_id === ""
+    );
+  }
+
+  // Search Filter
+  if (keyword.trim()) {
+    result = result.filter(
+      (lead) =>
+        lead.name?.toLowerCase().includes(keyword) ||
+        lead.email?.toLowerCase().includes(keyword) ||
+        lead.phone?.includes(keyword) ||
+        lead.company?.toLowerCase().includes(keyword) ||
+        lead.status?.toLowerCase().includes(keyword) ||
+        lead.priority?.toLowerCase().includes(keyword) ||
+        lead.lead_source?.toLowerCase().includes(keyword) ||
+        lead.assigned_user?.name?.toLowerCase().includes(keyword) ||
+        lead.site_visit?.toLowerCase().includes(keyword)
+    );
+  }
+
+  setFilteredLeads(result);
+};
+
+
+  const handleDeleteClick = (row) => {
+    console.log("Delete Data", row)
+    setDeleteId(row);
+    setDeleteOpen(true);
   };
 
+  const handleDelete = async () => {
+    try {
+        await api.delete(`/leads/${deleteId.id}`);
+  
+        setToast({
+          open: true,
+          message: 'Lead deleted successfully!',
+          severity: 'success',
+        });
+  
+        setDeleteOpen(false);
+        setDeleteId(null);
+       
+        setMenuAnchor(null);
+        fetchLeads();
+      } catch (e) {
+        console.error(e);
+  
+        setToast({
+          open: true,
+          message: 'Failed to delete lead.',
+          severity: 'error',
+        });
+  
+        setDeleteOpen(false);
+      }
+  };
+
+  const handleBulkDeleteClick = (row) => {
+    console.log("Delete Data", row)
+    setDeleteBulkId(row);
+    setDeleteBulkOpen(true);
+  };
+
+
+
   const handleBulkDelete = async () => {
-    if (!window.confirm(`Delete ${selected.length} leads?`)) return;
-    await api.post('/leads/bulk-delete', { ids: selected });
-    setSelected([]);
-    fetchLeads();
+    try {
+        await api.post('/leads/bulk-delete', { ids: selected });
+  
+        setToast({
+          open: true,
+          message: 'Leads deleted successfully!',
+          severity: 'success',
+        });
+  
+        setDeleteBulkOpen(false);
+        setDeleteBulkId(null);
+        setSelected([]);
+       
+        setMenuAnchor(null);
+        fetchLeads();
+      } catch (e) {
+        console.error(e);
+  
+        setToast({
+          open: true,
+          message: 'Failed to delete lead.',
+          severity: 'error',
+        });
+  
+        setDeletBulkeOpen(false);
+      }
   };
 
   const handleBulkStatus = async () => {
@@ -250,6 +1332,23 @@ export default function Leads() {
     setSelected([]);
     setBulkStatusDialog(false);
     fetchLeads();
+  };
+
+  const handleBulkSite = async () => {
+    try {
+      await api.post('/leads/bulk-site-visit', {
+        ids: selected,
+        site_visit: bulkSiteStatus,
+      });
+
+      setSelected([]);
+      setBulkSiteStatus('');
+      setBulkSiteDialog(false);
+
+      fetchLeads();
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const handleExport = async () => {
@@ -315,15 +1414,43 @@ export default function Leads() {
       <Card sx={{ mb: 2 }}>
         <Box sx={{ p: 2, display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
           <TextField
-            size="small" placeholder="Search leads..."
-            value={search} onChange={e => { setSearch(e.target.value); setPage(0); }}
+            size="small"
+            placeholder="Search leads..."
+            value={search}
+            onChange={(e) => filterLeads(e.target.value)}
+            sx={{ minWidth: 240 }}
             slotProps={{
               input: {
-                startAdornment: <InputAdornment position="start"><SearchIcon sx={{ color: '#94a3b8', fontSize: 18 }} /></InputAdornment>
-              }
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon sx={{ color: "#94a3b8", fontSize: 18 }} />
+                  </InputAdornment>
+                ),
+              },
             }}
-            sx={{ minWidth: 240 }}
           />
+          <FormControl size="small" sx={{ minWidth: 180 }}>
+            <InputLabel>Assigned To</InputLabel>
+
+            <Select
+              value={filters.assigned_user_id || ""}
+              label="Assigned To"
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  assigned_user_id: e.target.value,
+                }))
+              }
+            >
+              <MenuItem value="">All</MenuItem>
+
+              {roles.map((role) => (
+                <MenuItem key={role.id} value={role.id}>
+                  {role.name}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
           <FormControl size="small" sx={{ minWidth: 130 }}>
             <InputLabel>Status</InputLabel>
             <Select value={filters.status || ''} label="Status" onChange={e => setFilters(p => ({ ...p, status: e.target.value }))}>
@@ -332,16 +1459,40 @@ export default function Leads() {
             </Select>
           </FormControl>
           <FormControl size="small" sx={{ minWidth: 120 }}>
-            <InputLabel>Priority</InputLabel>
-            <Select value={filters.priority || ''} label="Priority" onChange={e => setFilters(p => ({ ...p, priority: e.target.value }))}>
+            <InputLabel>Priority *</InputLabel>
+            <Select value={filters.priority || ''} label="Priority *" onChange={e => setFilters(p => ({ ...p, priority: e.target.value }))}>
               <MenuItem value="">All</MenuItem>
               {PRIORITIES.map(p => <MenuItem key={p} value={p}>{p.charAt(0).toUpperCase() + p.slice(1)}</MenuItem>)}
             </Select>
           </FormControl>
+           <FormControl size="small" sx={{ minWidth: 150 }}>
+              <InputLabel>Assign To</InputLabel>
+
+              <Select
+                value={filters.assigned}
+                label="Assignment"
+                onChange={(e) => {
+                  const value = e.target.value;
+
+                  setFilters((prev) => ({
+                    ...prev,
+                    assigned: value,
+                  }));
+
+                  filterLeads(search, value);
+                }}
+              >
+                <MenuItem value="">All</MenuItem>
+                <MenuItem value="assigned">Assigned</MenuItem>
+                <MenuItem value="unassigned">Unassigned</MenuItem>
+              </Select>
+            </FormControl>
+          
           {selected.length > 0 && (
             <Stack direction="row" spacing={1} sx={{ ml: 'auto' }}>
-              <Button size="small" variant="outlined" color="error" startIcon={<DeleteIcon />} onClick={handleBulkDelete}>Delete ({selected.length})</Button>
+              <Button size="small" variant="outlined" color="error" startIcon={<DeleteIcon />} onClick={handleBulkDeleteClick}>Delete ({selected.length})</Button>
               <Button size="small" variant="outlined" onClick={() => setBulkStatusDialog(true)}>Update Status ({selected.length})</Button>
+              <Button size="small" variant="outlined" onClick={() => setBulkSiteDialog(true)}>Site Visit ({selected.length})</Button>
             </Stack>
           )}
         </Box>
@@ -355,11 +1506,12 @@ export default function Leads() {
               <TableRow>
                 <TableCell padding="checkbox"><Checkbox indeterminate={selected.length > 0 && selected.length < leads.length} checked={leads.length > 0 && selected.length === leads.length} onChange={toggleAll} /></TableCell>
                 <TableCell>Name</TableCell>
-                <TableCell>Company</TableCell>
+                <TableCell>Mobile No.</TableCell>
                 <TableCell>Status</TableCell>
                 <TableCell>Priority</TableCell>
                 <TableCell>Score</TableCell>
                 <TableCell>Source</TableCell>
+                <TableCell>Site Visit</TableCell>
                 <TableCell>Assigned To</TableCell>
                 <TableCell>Created</TableCell>
                 <TableCell align="right">Actions</TableCell>
@@ -370,7 +1522,7 @@ export default function Leads() {
                 <TableRow key={i}>
                   {Array.from({ length: 10 }).map((_, j) => <TableCell key={j}><Skeleton /></TableCell>)}
                 </TableRow>
-              )) : leads.map((lead) => (
+              )) : filteredLeads.map((lead) => (
                 <TableRow key={lead.id} hover selected={selected.includes(lead.id)}
                   sx={{ '&:last-child td': { border: 0 }, cursor: 'pointer' }}
                   onClick={() => navigate(`/leads/${lead.id}`)}
@@ -387,7 +1539,7 @@ export default function Leads() {
                       </Box>
                     </Box>
                   </TableCell>
-                  <TableCell><Typography variant="body2">{lead.company || '—'}</Typography></TableCell>
+                  <TableCell><Typography variant="body2">{lead.phone || '—'}</Typography></TableCell>
                   <TableCell>
                     <Chip label={lead.status} size="small"
                       sx={{ bgcolor: `${STATUS_COLORS[lead.status]}15`, color: STATUS_COLORS[lead.status], fontWeight: 600, fontSize: '0.7rem' }} />
@@ -409,6 +1561,12 @@ export default function Leads() {
                     />
                   </TableCell>
                   <TableCell><Typography variant="body2">{lead.lead_source || '—'}</Typography></TableCell>
+                  <TableCell> <Typography variant="body2">
+                    {lead.site_visit
+                      ? lead.site_visit.charAt(0).toUpperCase() + lead.site_visit.slice(1).toLowerCase()
+                      : '—'}
+                  </Typography>
+                  </TableCell>
                   <TableCell><Typography variant="body2">{lead.assigned_user?.name || '—'}</Typography></TableCell>
                   <TableCell><Typography variant="body2">{new Date(lead.created_at).toLocaleDateString()}</Typography></TableCell>
                   <TableCell align="right" onClick={e => e.stopPropagation()}>
@@ -440,7 +1598,7 @@ export default function Leads() {
         {canEdit && <MuiMenuItem onClick={() => { setEditLead(menuLead); setFormOpen(true); setMenuAnchor(null); }}>
           <EditIcon fontSize="small" sx={{ mr: 1 }} /> Edit
         </MuiMenuItem>}
-        {canDelete && <MuiMenuItem sx={{ color: '#ef4444' }} onClick={() => handleDelete(menuLead?.id)}>
+        {canDelete && <MuiMenuItem sx={{ color: '#ef4444' }} onClick={() => handleDeleteClick(menuLead)}>
           <DeleteIcon fontSize="small" sx={{ mr: 1 }} /> Delete
         </MuiMenuItem>}
       </Menu>
@@ -448,9 +1606,8 @@ export default function Leads() {
       {/* Bulk status dialog */}
       <Dialog open={bulkStatusDialog} onClose={() => setBulkStatusDialog(false)}>
         <DialogTitle>Update Status for {selected.length} leads</DialogTitle>
-        <DialogContent>
+          <DialogContent>
           <FormControl fullWidth sx={{ mt: 1 }}>
-            <InputLabel>New Status</InputLabel>
             <Select value={bulkStatus} label="New Status" onChange={e => setBulkStatus(e.target.value)}>
               {STATUSES.map(s => <MenuItem key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</MenuItem>)}
             </Select>
@@ -462,15 +1619,127 @@ export default function Leads() {
         </DialogActions>
       </Dialog>
 
+
+       {/* Bulk Site Visit Dialog */}
+        <Dialog open={bulkSiteDialog} onClose={() => setBulkSiteDialog(false)}>
+          <DialogTitle>
+            Update Site Visit for {selected.length} Leads
+          </DialogTitle>
+
+          <DialogContent>
+            <FormControl fullWidth sx={{ mt: 2 }}>
+              <InputLabel>Site Visit</InputLabel>
+              <Select
+                value={bulkSiteStatus}
+                label="Site Visit"
+                onChange={(e) => setBulkSiteStatus(e.target.value)}
+              >
+                <MenuItem value="yes">Yes</MenuItem>
+                <MenuItem value="no">No</MenuItem>
+              </Select>
+            </FormControl>
+          </DialogContent>
+
+          <DialogActions>
+            <Button onClick={() => setBulkSiteDialog(false)}>
+              Cancel
+            </Button>
+
+            <Button
+              variant="contained"
+              onClick={handleBulkSite}
+              disabled={!bulkSiteStatus}
+            >
+              Apply
+            </Button>
+          </DialogActions>
+        </Dialog>
+
+
+      {/* Delete Modal */}
+      <Dialog
+        open={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle fontWeight={700}>
+                Delete Lead
+        </DialogTitle>
+      
+        <DialogContent dividers>
+                <Typography>
+                  Are you sure you want to delete <strong>{deleteId?.name}</strong> lead?
+                </Typography>
+        </DialogContent>
+      
+        <DialogActions sx={{ p: 2 }}>
+          <Button
+            onClick={() => {
+              setDeleteOpen(false);
+              setDeleteId(null);
+            }}
+          >
+           Cancel
+          </Button>
+      
+          <Button
+             color="error"
+             variant="contained"
+             onClick={handleDelete}
+          >
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Bulk Delete */}
+      <Dialog
+        open={deleteBulkOpen}
+        onClose={() => setDeleteBulkOpen(false)}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle fontWeight={700}>
+          Delete Leads
+        </DialogTitle>
+      
+        <DialogContent dividers>
+            <Typography>
+              Are you sure you want to delete <strong>{selected.length}</strong> leads?
+            </Typography>
+        </DialogContent>
+      
+        <DialogActions sx={{ p: 2 }}>
+          <Button
+            onClick={() => {
+              setDeleteBulkOpen(false);
+              setDeleteBulkId(null);
+            }}
+          >
+           Cancel
+          </Button>
+      
+          <Button
+             color="error"
+             variant="contained"
+             onClick={handleBulkDelete}
+          >
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+
       {/* Lead Form */}
       <LeadFormDialog open={formOpen} onClose={() => setFormOpen(false)} lead={editLead} users={users} onSaved={fetchLeads} />
+ 
 
       {/* Snackbar Toasts */}
       <Snackbar
         open={toast.open}
         autoHideDuration={6000}
         onClose={() => setToast(p => ({ ...p, open: false }))}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
         <Alert 
           onClose={() => setToast(p => ({ ...p, open: false }))} 

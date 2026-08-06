@@ -13,7 +13,7 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
     protected $fillable = [
-        'name', 'email', 'password', 'role_id', 'phone', 'status', 'avatar',
+        'name', 'email', 'password', 'role_id', 'phone', 'status', 'avatar', 'wp_mobile', 'gender',
     ];
 
     protected $hidden = ['password', 'remember_token'];
