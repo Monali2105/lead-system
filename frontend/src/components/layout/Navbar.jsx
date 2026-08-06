@@ -10,7 +10,8 @@ import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined
 import PersonOutlineIcon from '@mui/icons-material/PersonOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
-import { logout } from '../../redux/slices/authSlice';
+// import { logout } from '../../redux/slices/authSlice';
+import { logoutUser } from '../../redux/slices/authSlice';
 
 export default function Navbar() {
   const dispatch = useDispatch();
@@ -19,9 +20,14 @@ export default function Navbar() {
   const { unreadCount } = useSelector(s => s.notifications);
   const [anchorEl, setAnchorEl] = useState(null);
 
-  const handleLogout = () => {
-    dispatch(logout());
-    navigate('/login');
+  // const handleLogout = () => {
+  //   dispatch(logout());
+  //   navigate('/login');
+  // };
+
+  const handleLogout = async () => {
+    await dispatch(logoutUser());
+    navigate('/login', { replace: true });
   };
 
   const initials = user?.name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'U';

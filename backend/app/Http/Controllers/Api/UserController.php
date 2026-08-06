@@ -28,10 +28,12 @@ class UserController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users',
+            'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8',
             'role_id' => 'required|exists:roles,id',
-            'phone' => 'nullable|string',
+            'phone' => 'nullable|string|unique:users,phone',
+            'wp_mobile' => 'nullable|string|unique:users,wp_mobile',
+            'gender' => 'nullable|string',
             'status' => 'in:active,inactive',
         ]);
 
@@ -41,6 +43,8 @@ class UserController extends Controller
             'password' => Hash::make($request->password),
             'role_id' => $request->role_id,
             'phone' => $request->phone,
+            'wp_mobile' => $request->wp_mobile,
+            'gender' => $request->gender,
             'status' => $request->status ?? 'active',
         ]);
 
@@ -58,12 +62,14 @@ class UserController extends Controller
             'name' => 'sometimes|string|max:255',
             'email' => 'sometimes|email|unique:users,email,' . $user->id,
             'role_id' => 'sometimes|exists:roles,id',
-            'phone' => 'nullable|string',
+            'phone' => 'nullable|string|unique:users,phone',
             'status' => 'in:active,inactive',
             'password' => 'nullable|string|min:8',
+            'wp_mobile' => 'nullable|string|unique:users,wp_mobile',
+            'gender' => 'nullable|string',
         ]);
 
-        $data = $request->only('name', 'email', 'role_id', 'phone', 'status');
+        $data = $request->only('name', 'email', 'role_id', 'phone', 'status', 'wp_mobile','gender');
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);
         }
@@ -79,5 +85,24 @@ class UserController extends Controller
         }
         $user->delete();
         return response()->json(['message' => 'User deleted.']);
+    }
+
+
+    public function resetPassword(Request $request, $id)
+    {
+        $request->validate([
+            'password' => 'required|string|min:8',
+        ]);
+
+        $user = User::findOrFail($id);
+
+        $user->password = Hash::make($request->password);
+        $user->save();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Password reset successfully.',
+            'user' => $user,
+        ], 200);
     }
 }

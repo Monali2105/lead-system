@@ -23,7 +23,7 @@ class LeadAssigned extends Notification
             ->subject('LeadFlow CRM: Lead Assigned - ' . $this->lead->name)
             ->line('You have been assigned a new lead: ' . $this->lead->name)
             ->line('Company: ' . ($this->lead->company ?? 'N/A'))
-            ->line('Budget: $' . number_format($this->lead->budget ?? 0, 2))
+            ->line('Budget: $' . ($this->lead->budget))
             ->action('View Lead Details', url('/leads/' . $this->lead->id))
             ->line('Thank you for using LeadFlow CRM!');
     }
