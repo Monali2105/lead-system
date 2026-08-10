@@ -1,14 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useContext, useRef } from "react";
 import {
   AppBar, Toolbar, Box, Typography, Stack, Button,
   Container, Paper, Tabs, Tab, TextField,
   FormControl, Select, MenuItem, InputAdornment,
   Radio, RadioGroup, FormControlLabel,
   Card, CardMedia, CardContent, Chip, IconButton, Divider, Autocomplete,
-  Skeleton, Grid
+  Skeleton, Grid, Avatar, useTheme 
 } from "@mui/material";
+import { useMediaQuery } from "@mui/material";
 
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import SearchIcon from "@mui/icons-material/Search";
@@ -35,6 +36,16 @@ import { Navigation, Autoplay } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/autoplay";
+
+import TrackChangesOutlinedIcon from "@mui/icons-material/TrackChangesOutlined";
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
+import HandshakeOutlinedIcon from "@mui/icons-material/HandshakeOutlined";
+import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
+import WhyChooseUs from "./WhyChooseUs";
+import DevelopersPartner from "./DevelopersPartner";
+import Testimonials from "./Testimonials";
+
+
 
 
 
@@ -373,6 +384,8 @@ const services = [
   // },
 ];
 
+
+
 export default function Home() {
   
     const [tab, setTab] = useState(0);
@@ -405,6 +418,27 @@ export default function Home() {
 
     const navigate = useNavigate();
 
+    const theme = useTheme();
+
+    const isMobile = useMediaQuery(theme.breakpoints.down("lg"));
+
+    const radius = isMobile ? 180 : 400;
+
+    const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
+    const [scrollY, setScrollY] = useState(0);
+
+    useEffect(() => {
+      const handleScroll = () => {
+        setScrollY(window.scrollY);
+      };
+
+      window.addEventListener("scroll", handleScroll);
+
+      return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
+
+    const scale = Math.max(1, 1.15 - scrollY * 0.0003);
+    const translate = scrollY * 0.12;
 
 
      useEffect(() =>{
@@ -534,20 +568,49 @@ export default function Home() {
           pt: { xs: 8, md: 0 },
         }}
       >
-        <Box sx={{ position: "absolute", inset: 0, overflow: "hidden" }}>
+        {/* <Box sx={{ position: "absolute", inset: 0, overflow: "hidden" }}>
           <Box
             sx={{
               position: "absolute",
               inset: 0,
-              // backgroundImage:
-              //   'url("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=3200&h=1300&fit=crop&crop=entropy")',
               backgroundImage: 'url("https://cdn.prod.website-files.com/64a483b190bfff9cdf96e8c8/697e3746e8b9f6763ecd61f5_Hero%20Cover_result_result%201.webp")',
               backgroundSize: "cover",
               backgroundPosition: { xs: "center", md: "75% center" },
             }}
-          />
+          /> */}
+        <Box
+  sx={{
+    position: "absolute",
+    inset: 0,
+    overflow: "hidden",
+  }}
+>
+  <Box
+    sx={{
+      position: "absolute",
+      inset: 0,
 
-          {/* Dark diagonal panel */}
+      backgroundImage:
+        'url("https://cdn.prod.website-files.com/64a483b190bfff9cdf96e8c8/697e3746e8b9f6763ecd61f5_Hero%20Cover_result_result%201.webp")',
+
+      backgroundSize: "cover",
+
+      backgroundPosition: {
+        xs: "center",
+        md: "75% center",
+      },
+
+      transform: `scale(${scale}) translateY(-${translate}px)`,
+
+      transformOrigin: "center",
+
+      transition: "transform 0.05s linear",
+
+      willChange: "transform",
+    }}
+  />
+
+
           <Box
             sx={{
               position: "absolute",
@@ -560,7 +623,6 @@ export default function Home() {
             }}
           />
 
-          {/* Teal diagonal seam */}
           <Box
             sx={{
               position: "absolute",
@@ -596,10 +658,7 @@ export default function Home() {
                 fontSize: { xs: 25, sm: 35, md: 45 },
               }}
             >
-              {/* Find Your{" "}
-              <Box component="span" sx={{ color: colors.goldSoft }}>
-                Dream Home
-              </Box> */} 
+              
               Pune's Mandate-Driven Real Estate Partner
             </Typography>
 
@@ -611,15 +670,11 @@ export default function Home() {
                 maxWidth: 460,
               }}
             >
-              {/* Curated apartments, villas and plots across India&apos;s
-              fastest-growing neighbourhoods — verified listings, zero
-              brokerage surprises. */}
               We don't just market properties. We position, promote, and close them with strategy, precision, and intent.
             </Typography>
           </Box>
         </Container>
 
-        {/* ---------------- Search card ---------------- */}
 
         <Container
           maxWidth="xl"
@@ -925,7 +980,7 @@ export default function Home() {
        {/* ---------------- All Properties ---------------- */}
       <Box
         sx={{
-          pt: { xs: 6, md: 8 },
+          pt: { xs: 6, md: 5 },
           pb: { xs: 2, md: 2 },
           position: "relative",
           overflow: "hidden",
@@ -968,7 +1023,7 @@ export default function Home() {
                 filter: "blur(110px)",
               }}
             />
-            <Container maxWidth="xl" sx={{ py: { xs: 6, md: 10 } }}>
+            {/* <Container maxWidth="xl" sx={{ py: { xs: 6, md: 10 } }}>
               <Stack
                 direction={{ xs: "column", sm: "row" }}
                 justifyContent="space-between"
@@ -1039,7 +1094,78 @@ export default function Home() {
                 >
                   View All Properties
                 </Button>
-              </Stack>
+              </Stack> */}
+
+              <Container maxWidth="xl" sx={{ py: { xs: 6, md: 10 } }}>
+              <Box
+                sx={{
+                  textAlign: "center",
+                  maxWidth: 1200,
+                  mx: "auto",
+                  mb: { xs: 5, md: 7 },
+                }}
+              >
+                <Typography
+                  sx={{
+                    color: colors.red,
+                    fontWeight: 700,
+                    letterSpacing: 2,
+                    fontSize: 13,
+                    textTransform: "uppercase",
+                    mb: 1,
+                  }}
+                >
+                  FIND YOUR PERFECT PROPERTY
+                </Typography>
+
+                <Typography
+                  sx={{
+                    fontWeight: 800,
+                    fontSize: { xs: 28, md: 42 },
+                    color: colors.navy,
+                    lineHeight: 1.15,
+                    mb: 2,
+                  }}
+                >
+                  All Properties
+                </Typography>
+
+                <Typography
+                  sx={{
+                    color: colors.slate,
+                    lineHeight: 1.9,
+                    fontSize: { xs: 15, md: 17 },
+                    mb: 4,
+                  }}
+                >
+                  Explore our complete collection of verified residential,
+                  commercial, luxury, and investment properties. Find the
+                  perfect home, apartment, villa, plot, or office space that
+                  suits your lifestyle and budget.
+                </Typography>
+
+                {/* <Button
+                  variant="outlined"
+                  endIcon={<ArrowForwardIcon />}
+                  onClick={() => navigate("/all-properties")}
+                  sx={{
+                    borderRadius: "30px",
+                    textTransform: "none",
+                    fontWeight: 700,
+                    px: 4,
+                    py: 1.2,
+                    borderColor: colors.navy,
+                    color: colors.navy,
+                    "&:hover": {
+                      borderColor: colors.red,
+                      color: colors.red,
+                      bgcolor: "transparent",
+                    },
+                  }}
+                >
+                  View All Properties
+                </Button> */}
+              </Box>
 
               <Box
                 sx={{
@@ -1234,9 +1360,6 @@ export default function Home() {
           }}
         />
 
-
-    
-
       <Container maxWidth="xl">
       <Grid
         container
@@ -1424,6 +1547,7 @@ export default function Home() {
             <Button
               variant="contained"
               endIcon={<ArrowForwardIcon />}
+              onClick={() => {navigate('/about')}}
               sx={{
                 mt: 5,
                 px: 5,
@@ -1650,15 +1774,6 @@ export default function Home() {
       </Box>
 
       {/* Services */}
-      {/* <Box
-        sx={{
-          py: { xs: 8, md: 12 },
-          background: "#fff",
-          position: "relative",
-          overflow: "hidden",
-        }}
-      > */}
-
       <Box
         sx={{
           mt: 0,
@@ -1691,7 +1806,7 @@ export default function Home() {
           }}
         />
 
-        <Box
+      <Box
           sx={{
             position: "absolute",
             bottom: -150,
@@ -1702,10 +1817,8 @@ export default function Home() {
             background: "rgba(37,99,235,.08)",
             filter: "blur(110px)",
           }}
-        />
+      />
         <Container maxWidth="xl">
-
-
           <Box
             sx={{
               textAlign: "center",
@@ -1754,152 +1867,6 @@ export default function Home() {
             </Typography>
           </Box>
 
-          {/* <Grid container spacing={4}>
-
-            {[
-              {
-                icon: <HomeOutlinedIcon />,
-                title: "Residential Properties",
-                desc: "Helping buyers discover homes with long-term value while enabling sellers to achieve faster and smarter closures.",
-              },
-              {
-                icon: <BusinessCenterOutlinedIcon />,
-                title: "Commercial Properties",
-                desc: "Strategic commercial opportunities backed by location intelligence, business viability, and investment potential.",
-              },
-              {
-                icon: <LocationCityOutlinedIcon />,
-                title: "NA Plots Development & Selling",
-                desc: "From planning to positioning, transforming land into market-ready plotted developments.",
-              },
-              {
-                icon: <ApartmentOutlinedIcon />,
-                title: "R-Zone Plots Development",
-                desc: "Residential-zone developments curated for future appreciation and strong buyer demand.",
-              },
-              {
-                icon: <LandscapeOutlinedIcon />,
-                title: "Agricultural Land",
-                desc: "Structuring agricultural land into high-potential investment opportunities.",
-              },
-              {
-                icon: <MapOutlinedIcon />,
-                title: "Land Acquisition",
-                desc: "Identifying and securing strategically located land parcels aligned with future growth corridors.",
-              },
-              {
-                icon: <CampaignOutlinedIcon />,
-                title: "Marketing Strategies",
-                desc: "Performance-driven real estate marketing designed to attract serious buyers—not just attention.",
-              },
-              {
-                icon: <AccountBalanceOutlinedIcon />,
-                title: "Assistance in Raising Funds",
-                desc: "Connecting projects with the right financial ecosystem for seamless execution.",
-              },
-              {
-                icon: <AutoAwesomeOutlinedIcon />,
-                title: "Brand Development",
-                desc: "Creating real estate brands that stand apart through positioning, storytelling and market perception.",
-              },
-              {
-                icon: <ManageAccountsOutlinedIcon />,
-                title: "CRM Management",
-                desc: "Structured lead management and customer engagement systems designed for higher conversion efficiency.",
-              },
-            ].map((service, index) => (
-              <Grid
-                key={index}
-                size={{
-                  xs: 12,
-                  md: 6,
-                }}
-              >
-                <Paper
-                  elevation={0}
-                  sx={{
-                    p: 4,
-                    height: "100%",
-                    display: "flex",
-                    gap: 3,
-                    alignItems: "flex-start",
-                    borderRadius: 5,
-                    border: "1px solid #E8EDF4",
-                    transition: ".35s",
-                    background: "#fff",
-
-                    "&:hover": {
-                      transform: "translateY(-8px)",
-                      borderColor: colors.red,
-                      boxShadow: "0 25px 60px rgba(15,23,42,.10)",
-                    },
-                  }}
-                >
-                  <Box
-                    sx={{
-                      width: 70,
-                      height: 70,
-                      borderRadius: "20px",
-                      bgcolor: "#FEF2F2",
-                      color: colors.red,
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-
-                      "& svg": {
-                        fontSize: 34,
-                      },
-                    }}
-                  >
-                    {service.icon}
-                  </Box>
-
-                  <Box sx={{ flex: 1 }}>
-
-                    <Typography
-                      sx={{
-                        fontWeight: 700,
-                        color: colors.navy,
-                        fontSize: 22,
-                        mb: 1,
-                      }}
-                    >
-                      {service.title}
-                    </Typography>
-
-                    <Typography
-                      sx={{
-                        color: colors.slate,
-                        lineHeight: 1.9,
-                        mb: 3,
-                      }}
-                    >
-                      {service.desc}
-                    </Typography>
-
-                    <Button
-                      endIcon={<ArrowForwardIcon />}
-                      sx={{
-                        p: 0,
-                        minWidth: 0,
-                        color: colors.red,
-                        fontWeight: 700,
-                        textTransform: "none",
-
-                        "&:hover": {
-                          bgcolor: "transparent",
-                        },
-                      }}
-                    >
-                      Learn More
-                    </Button>
-
-                  </Box>
-                </Paper>
-              </Grid>
-            ))}
-
-          </Grid> */}
 
           <Swiper
             modules={[Navigation, Autoplay]}
@@ -1993,24 +1960,6 @@ export default function Home() {
                     >
                       {service.description}
                     </Typography>
-
-                    {/* <Button
-                      variant="contained"
-                      endIcon={<ArrowForwardIcon />}
-                      sx={{
-                        borderRadius: 30,
-                        textTransform: "none",
-                        bgcolor: colors.red,
-                        px: 3,
-                        py: 1,
-
-                        "&:hover": {
-                          bgcolor: colors.redDark,
-                        },
-                      }}
-                    >
-                      Explore Service
-                    </Button> */}
                   </Box>
                 </Box>
               </SwiperSlide>
@@ -2019,6 +1968,10 @@ export default function Home() {
 
         </Container>
       </Box>
+
+      <WhyChooseUs/>
+      <DevelopersPartner/>
+      <Testimonials/>
 
     </>
   );

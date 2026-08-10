@@ -214,174 +214,233 @@ const FeaturedProperties = () => {
     };
 
   return (
-    <Container maxWidth="xl" sx={{ py: 5 }}>
-      {/* <Typography variant="h4" fontWeight={700} mb={4}>
-        Featured Properties
-      </Typography> */}
-      <Box
-  sx={{
-    mb: 5,
-    textAlign: "center",
-  }}
->
-  <Typography
-    sx={{
-      color: colors.red,
-      fontSize: 13,
-      fontWeight: 700,
-      letterSpacing: 3,
-      textTransform: "uppercase",
-      mb: 1,
-    }}
-  >
-    Explore Our Collection
-  </Typography>
-
-  <Typography
-    variant="h3"
-    sx={{
-      fontWeight: 800,
-      color: colors.navy,
-      mb: 1.5,
-      fontSize: {
-        xs: "2rem",
-        md: "2.6rem",
-      },
-    }}
-  >
-    Featured Properties
-  </Typography>
-
-  <Typography
-    sx={{
-      maxWidth: 650,
-      mx: "auto",
-      color: colors.slate,
-      fontSize: 16,
-      lineHeight: 1.8,
-    }}
-  >
-    Discover our handpicked premium properties with verified listings,
-    modern amenities, and the best investment opportunities across prime
-    locations.
-  </Typography>
-
   <Box
-    sx={{
-      width: 90,
-      height: 5,
-      bgcolor: colors.red,
-      borderRadius: 10,
-      mx: "auto",
-      mt: 3,
-    }}
-  />
-</Box>
-
-    <Box
-        sx={{
-            display: "grid",
-            gridTemplateColumns: {
-            xs: "1fr",
-            sm: "repeat(2,1fr)",
-            lg: "repeat(4,1fr)",
-            },
-            gap: 3,
-        }}
-        >
-        {loadingProperties ? (
-            [...Array(4)].map((_, index) => (
-            <Card
-                key={index}
                 sx={{
-                borderRadius: 4,
-                overflow: "hidden",
-                border: `1px solid ${colors.line}`,
+                    mt: 0,
+                    // pt: { xs: 3, md: 5 },
+                    // pb: { xs: 8, md: 8 },
+        
+                    background: `
+                    radial-gradient(
+                        circle at top left,
+                        rgba(59,130,246,.12),
+                        transparent 35%
+                    ),
+                    radial-gradient(
+                        circle at bottom right,
+                        rgba(239,68,68,.10),
+                        transparent 35%
+                    ),
+                    linear-gradient(
+                        180deg,
+                        #F7FAFF 0%,
+                        #F2F7FF 30%,
+                        #EEF5FF 60%,
+                        #F8FBFF 100%
+                    )
+                    `,
+        
+                    position: "relative",
+                    overflow: "hidden",
                 }}
-            >
-                <Skeleton variant="rectangular" height={190} />
-
-                <Box sx={{ p: 2 }}>
-                <Skeleton width="35%" height={28} />
-
-                <Skeleton
-                    width="75%"
-                    height={24}
-                    sx={{ mt: 1 }}
+                >
+                {/* =========================
+                    BACKGROUND GLOWS
+                ========================= */}
+        
+                <Box
+                    sx={{
+                    position: "absolute",
+                    top: -120,
+                    right: -120,
+                    width: { xs: 260, md: 320 },
+                    height: { xs: 260, md: 320 },
+                    borderRadius: "50%",
+                    background: "rgba(239,68,68,.08)",
+                    filter: "blur(100px)",
+                    pointerEvents: "none",
+                    }}
                 />
-
-                <Skeleton
-                    width="90%"
-                    height={20}
-                    sx={{ mt: 1 }}
+        
+                <Box
+                    sx={{
+                    position: "absolute",
+                    bottom: -150,
+                    left: -120,
+                    width: { xs: 280, md: 360 },
+                    height: { xs: 280, md: 360 },
+                    borderRadius: "50%",
+                    background: "rgba(37,99,235,.08)",
+                    filter: "blur(110px)",
+                    pointerEvents: "none",
+                    }}
                 />
+              <Container maxWidth="xl" sx={{ py: 5 }}>
 
-                <Skeleton
-                    width="60%"
-                    height={20}
-                    sx={{ mt: 1 }}
-                />
+                <Box
+                  sx={{
+                    mb: 5,
+                    textAlign: "center",
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      color: colors.red,
+                      fontSize: 13,
+                      fontWeight: 700,
+                      letterSpacing: 3,
+                      textTransform: "uppercase",
+                      mb: 1,
+                    }}
+                  >
+                    Explore Our Collection
+                  </Typography>
+
+                  <Typography
+                    variant="h3"
+                    sx={{
+                      fontWeight: 800,
+                      color: colors.navy,
+                      mb: 1.5,
+                      fontSize: {
+                        xs: "2rem",
+                        md: "2.6rem",
+                      },
+                    }}
+                  >
+                    Featured Properties
+                  </Typography>
+
+                  <Typography
+                    sx={{
+                      maxWidth: 650,
+                      mx: "auto",
+                      color: colors.slate,
+                      fontSize: 16,
+                      lineHeight: 1.8,
+                    }}
+                  >
+                    Discover our handpicked premium properties with verified listings,
+                    modern amenities, and the best investment opportunities across prime
+                    locations.
+                  </Typography>
+
+                  <Box
+                    sx={{
+                      width: 90,
+                      height: 5,
+                      bgcolor: colors.red,
+                      borderRadius: 10,
+                      mx: "auto",
+                      mt: 3,
+                    }}
+                  />
                 </Box>
-            </Card>
-            ))
-        ) : properties.length > 0 ? (
-            properties.map((property) => {
-            const tags = [];
 
-            if (property.is_premium)
-                tags.push({
-                label: "Premium",
-                color: "red",
-                });
+                <Box
+                    sx={{
+                        display: "grid",
+                        gridTemplateColumns: {
+                        xs: "1fr",
+                        sm: "repeat(2,1fr)",
+                        lg: "repeat(4,1fr)",
+                        },
+                        gap: 3,
+                    }}
+                    >
+                    {loadingProperties ? (
+                        [...Array(4)].map((_, index) => (
+                        <Card
+                            key={index}
+                            sx={{
+                            borderRadius: 4,
+                            overflow: "hidden",
+                            border: `1px solid ${colors.line}`,
+                            }}
+                        >
+                            <Skeleton variant="rectangular" height={190} />
 
-            if (property.is_new)
-                tags.push({
-                label: "New Launch",
-                color: "orange",
-                });
+                            <Box sx={{ p: 2 }}>
+                            <Skeleton width="35%" height={28} />
+
+                            <Skeleton
+                                width="75%"
+                                height={24}
+                                sx={{ mt: 1 }}
+                            />
+
+                            <Skeleton
+                                width="90%"
+                                height={20}
+                                sx={{ mt: 1 }}
+                            />
+
+                            <Skeleton
+                                width="60%"
+                                height={20}
+                                sx={{ mt: 1 }}
+                            />
+                            </Box>
+                        </Card>
+                        ))
+                    ) : properties.length > 0 ? (
+                        properties.map((property) => {
+                        const tags = [];
+
+                        if (property.is_premium)
+                            tags.push({
+                            label: "Premium",
+                            color: "red",
+                            });
+
+                        if (property.is_new)
+                            tags.push({
+                            label: "New Launch",
+                            color: "orange",
+                            });
 
 
-            return (
-                <PropertyCard
-                key={property.property_id}
-                image={
-                    property.property_cover_image_url ||
-                    "/images/no-image.png"
-                }
-                tags={tags}
-                price={`₹${Number(
-                    property.s_price || 0
-                ).toLocaleString("en-IN")}`}
-                title={property.property_name}
-                location={property.location || property.address || ""}
-                area={
-                    Array.isArray(property.property_areas)
-                    ? property.property_areas
-                        .map((item) =>
-                            item.toLowerCase().includes("bhk")
-                            ? item
-                            : `${item} Sq.ft`
-                        )
-                        .join(" | ")
-                    : ""
-                }
-                />
-            );
-            })
-        ) : (
-            <Box
-            sx={{
-                gridColumn: "1 / -1",
-                py: 8,
-                textAlign: "center",
-            }}
-            >
-            <Typography variant="h6" color="text.secondary">
-                No Properties Found
-            </Typography>
-            </Box>
-        )}
-    </Box>
+                        return (
+                            <PropertyCard
+                            key={property.property_id}
+                            image={
+                                property.property_cover_image_url ||
+                                "/images/no-image.png"
+                            }
+                            tags={tags}
+                            price={`₹${Number(
+                                property.s_price || 0
+                            ).toLocaleString("en-IN")}`}
+                            title={property.property_name}
+                            location={property.location || property.address || ""}
+                            area={
+                                Array.isArray(property.property_areas)
+                                ? property.property_areas
+                                    .map((item) =>
+                                        item.toLowerCase().includes("bhk")
+                                        ? item
+                                        : `${item} Sq.ft`
+                                    )
+                                    .join(" | ")
+                                : ""
+                            }
+                            />
+                        );
+                        })
+                    ) : (
+                        <Box
+                        sx={{
+                            gridColumn: "1 / -1",
+                            py: 8,
+                            textAlign: "center",
+                        }}
+                        >
+                        <Typography variant="h6" color="text.secondary">
+                            No Properties Found
+                        </Typography>
+                        </Box>
+                    )}
+                </Box>
 
 
 {/* <Box
@@ -553,6 +612,10 @@ const FeaturedProperties = () => {
   </Button>
 </Paper> */}
     </Container>
+
+
+  </Box>
+  
   );
 };
 

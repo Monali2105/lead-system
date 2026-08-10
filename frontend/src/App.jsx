@@ -31,6 +31,7 @@ import About from './pages/Website/About';
 import Services from './pages/Website/Services';
 import Contact from './pages/Website/Contact';
 import PropertyDetails from './pages/Website/Properties/PropertyDetails';
+import Career from './pages/Website/Carrer';
 
 
 export default function App() {
@@ -55,6 +56,7 @@ export default function App() {
           <Route path='/property-details/:id' element={<PropertyDetails/>}/>
           <Route path='/about' element={<About/>}/>
           <Route path='/services' element={<Services/>}/>
+          <Route path='/career' element={<Career/>}/>
           <Route path='/contact' element={<Contact/>}/>
         </Route>
 

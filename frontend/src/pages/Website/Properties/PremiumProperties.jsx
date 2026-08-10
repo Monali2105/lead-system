@@ -216,7 +216,69 @@ const PremiumProperties = () => {
     };
 
   return (
-    <Container maxWidth="xl" sx={{ py: 5 }}>
+<Box
+                sx={{
+                    mt: 0,
+                    // pt: { xs: 3, md: 5 },
+                    // pb: { xs: 8, md: 8 },
+        
+                    background: `
+                    radial-gradient(
+                        circle at top left,
+                        rgba(59,130,246,.12),
+                        transparent 35%
+                    ),
+                    radial-gradient(
+                        circle at bottom right,
+                        rgba(239,68,68,.10),
+                        transparent 35%
+                    ),
+                    linear-gradient(
+                        180deg,
+                        #F7FAFF 0%,
+                        #F2F7FF 30%,
+                        #EEF5FF 60%,
+                        #F8FBFF 100%
+                    )
+                    `,
+        
+                    position: "relative",
+                    overflow: "hidden",
+                }}
+                >
+                {/* =========================
+                    BACKGROUND GLOWS
+                ========================= */}
+        
+                <Box
+                    sx={{
+                    position: "absolute",
+                    top: -120,
+                    right: -120,
+                    width: { xs: 260, md: 320 },
+                    height: { xs: 260, md: 320 },
+                    borderRadius: "50%",
+                    background: "rgba(239,68,68,.08)",
+                    filter: "blur(100px)",
+                    pointerEvents: "none",
+                    }}
+                />
+        
+                <Box
+                    sx={{
+                    position: "absolute",
+                    bottom: -150,
+                    left: -120,
+                    width: { xs: 280, md: 360 },
+                    height: { xs: 280, md: 360 },
+                    borderRadius: "50%",
+                    background: "rgba(37,99,235,.08)",
+                    filter: "blur(110px)",
+                    pointerEvents: "none",
+                    }}
+                />
+
+                  <Container maxWidth="xl" sx={{ py: 5 }}>
      <Box
   sx={{
     mb: 4,
@@ -416,6 +478,10 @@ const PremiumProperties = () => {
         )}
     </Box>
     </Container>
+
+            
+            </Box>
+  
   );
 };
 
