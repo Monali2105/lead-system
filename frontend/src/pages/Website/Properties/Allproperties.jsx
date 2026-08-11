@@ -1400,7 +1400,11 @@ export default function AllProperties() {
 
     pt: { xs: 6, md: 7 },
     pb: { xs: 2, md: 2 },
+<<<<<<< HEAD
     // mb: 5,
+=======
+    mb: 5,
+>>>>>>> 4b65b1a8838f67caea8dec35e446c822fea643bb
   }}
 >
     <Container maxWidth="xl">
@@ -1609,6 +1613,7 @@ export default function AllProperties() {
     </Container>
     </Box>
 
+<<<<<<< HEAD
     {/* ================= Property Sections ================= */}
 
     <Box
@@ -1718,6 +1723,51 @@ export default function AllProperties() {
     </Box>
 
  
+=======
+  {/* ================= Property Sections ================= */}
+
+  <Container
+    maxWidth="xl"
+    sx={{
+    //   pb: 8,
+    }}
+  >
+    <Section
+      title="Featured Properties"
+      subtitle="Handpicked properties specially selected for you."
+      properties={featuredProperties}
+      route="/featured-properties"
+    />
+
+    <Section
+      title="Premium Properties"
+      subtitle="Luxury homes with premium amenities."
+      properties={premiumProperties}
+      route="/premium-properties"
+    />
+
+    <Section
+      title="New Launch"
+      subtitle="Explore the newest residential projects."
+      properties={newProperties}
+      route="/new-properties"
+    />
+
+    <Section
+      title="For Sale"
+      subtitle="Verified properties available for sale."
+      properties={saleProperties}
+      route="/sale-properties"
+    />
+
+    <Section
+      title="Rented Properties"
+      subtitle="Find the best rental homes and apartments."
+      properties={rentProperties}
+      route="/rent-properties"
+    />
+  </Container>
+>>>>>>> 4b65b1a8838f67caea8dec35e446c822fea643bb
 </>
   );
 }

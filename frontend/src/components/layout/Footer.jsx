@@ -77,7 +77,11 @@ export default function Footer() {
               >
              <Box
                 sx={{
+<<<<<<< HEAD
                   // bgcolor: "#fff",
+=======
+                  bgcolor: "#fff",
+>>>>>>> 4b65b1a8838f67caea8dec35e446c822fea643bb
                   p: 1,
                   borderRadius: 2,
                   display: "flex",
@@ -88,8 +92,12 @@ export default function Footer() {
               >
                 <Box
                   component="img"
+<<<<<<< HEAD
                   // src="/assets/Jfslogo.webp"
                   src="/assets/JfsRealtylogo.png"
+=======
+                  src="https://jfsrealty.co.in/theme/dhara-jfin/img/logo-blue.png"
+>>>>>>> 4b65b1a8838f67caea8dec35e446c822fea643bb
                   alt="JFS Home Logo"
                   sx={{
                     height: {

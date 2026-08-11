@@ -35,6 +35,25 @@ import Career from './pages/Website/Carrer';
 import Blog from './pages/Website/Blog';
 import ChannelPartner from './pages/Website/ChannelPartner';
 
+import PropertyCategory from './pages/Master/PropertyCategory';
+import PropertyArea from './pages/Master/PropertyArea';
+import Amenities from './pages/Master/Amenities';
+import PriceRange from './pages/Master/PriceRange';
+import Property from './pages/Property/Property';
+import AddProperty from './pages/Property/AddProperty';
+import "react-quill/dist/quill.snow.css";
+import EditProperty from './pages/Property/EditProperty';
+import ViewProperty from './pages/Property/ViewProperty';
+import  Home  from './pages/Website/Home';
+import WebsiteLayout from './components/layout/WebsiteLayout';
+import FeaturedProperties from './pages/Website/Properties/FeaturedProperties';
+import Allproperties from './pages/Website/Properties/Allproperties';
+import PremiumProperties from './pages/Website/Properties/PremiumProperties';
+import About from './pages/Website/About';
+import Services from './pages/Website/Services';
+import Contact from './pages/Website/Contact';
+import PropertyDetails from './pages/Website/Properties/PropertyDetails';
+
 
 export default function App() {
   const dispatch = useDispatch();
