@@ -1331,7 +1331,6 @@ export default function Home() {
                     }
 
 
-
                     return (
                     <PropertyCard
                         key={property.property_id}

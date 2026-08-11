@@ -2396,6 +2396,7 @@ const Carrer = () => {
                                 color: "#172554",
 
                                 fontWeight: 800,
+                                
 
                                 fontSize: {
                                     xs: 20,

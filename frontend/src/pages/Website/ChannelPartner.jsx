@@ -614,6 +614,7 @@ const ChannelPartner = () => {
                           xs: "1fr",
                           md: "0.9fr 1.1fr",
                       },
+                      
 
                       gap: {
                           xs: 4,

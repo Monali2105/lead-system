@@ -193,6 +193,7 @@ function PropertyCard({ image, tags = [], price, title, location, area }) {
   );
 }
 
+
 const PremiumProperties = () => {
     const [properties, setProperties] = useState([]);
     const [loadingProperties, setLoadingProperties] = useState([]);

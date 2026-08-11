@@ -37,6 +37,7 @@ const Contact = () => {
 
     const handleContactSubmit = (e) => {
         e.preventDefault();
+        
 
         console.log("Contact Form:", contactForm);
 

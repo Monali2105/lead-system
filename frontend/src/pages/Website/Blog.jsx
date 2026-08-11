@@ -279,6 +279,7 @@ const Blog = () => {
     sx={{
         minHeight: "100vh",
 
+        
         background: `
             radial-gradient(
                 circle at 8% 10%,

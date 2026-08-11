@@ -1400,11 +1400,7 @@ export default function AllProperties() {
 
     pt: { xs: 6, md: 7 },
     pb: { xs: 2, md: 2 },
-<<<<<<< HEAD
-    // mb: 5,
-=======
     mb: 5,
->>>>>>> 4b65b1a8838f67caea8dec35e446c822fea643bb
   }}
 >
     <Container maxWidth="xl">
@@ -1613,117 +1609,6 @@ export default function AllProperties() {
     </Container>
     </Box>
 
-<<<<<<< HEAD
-    {/* ================= Property Sections ================= */}
-
-    <Box
-            sx={{
-                mt: 0,
-                pt: { xs: 3, md: 5 },
-                // pb: { xs: 8, md: 8 },
-    
-                background: `
-                radial-gradient(
-                    circle at top left,
-                    rgba(59,130,246,.12),
-                    transparent 35%
-                ),
-                radial-gradient(
-                    circle at bottom right,
-                    rgba(239,68,68,.10),
-                    transparent 35%
-                ),
-                linear-gradient(
-                    180deg,
-                    #F7FAFF 0%,
-                    #F2F7FF 30%,
-                    #EEF5FF 60%,
-                    #F8FBFF 100%
-                )
-                `,
-    
-                position: "relative",
-                overflow: "hidden",
-            }}
-            >
-            {/* =========================
-                BACKGROUND GLOWS
-            ========================= */}
-    
-            <Box
-                sx={{
-                position: "absolute",
-                top: -120,
-                right: -120,
-                width: { xs: 260, md: 320 },
-                height: { xs: 260, md: 320 },
-                borderRadius: "50%",
-                background: "rgba(239,68,68,.08)",
-                filter: "blur(100px)",
-                pointerEvents: "none",
-                }}
-            />
-    
-            <Box
-                sx={{
-                position: "absolute",
-                bottom: -150,
-                left: -120,
-                width: { xs: 280, md: 360 },
-                height: { xs: 280, md: 360 },
-                borderRadius: "50%",
-                background: "rgba(37,99,235,.08)",
-                filter: "blur(110px)",
-                pointerEvents: "none",
-                }}
-            />
-
-            <Container
-      maxWidth="xl"
-      sx={{
-      //   pb: 8,
-      }}
-    >
-      <Section
-        title="Featured Properties"
-        subtitle="Handpicked properties specially selected for you."
-        properties={featuredProperties}
-        route="/featured-properties"
-      />
-
-      <Section
-        title="Premium Properties"
-        subtitle="Luxury homes with premium amenities."
-        properties={premiumProperties}
-        route="/premium-properties"
-      />
-
-      <Section
-        title="New Launch"
-        subtitle="Explore the newest residential projects."
-        properties={newProperties}
-        route="/new-properties"
-      />
-
-      <Section
-        title="For Sale"
-        subtitle="Verified properties available for sale."
-        properties={saleProperties}
-        route="/sale-properties"
-      />
-
-      <Section
-        title="Rented Properties"
-        subtitle="Find the best rental homes and apartments."
-        properties={rentProperties}
-        route="/rent-properties"
-      />
-    </Container>
-          
-    </Box>
-
- 
-=======
   {/* ================= Property Sections ================= */}
 
   <Container
@@ -1767,7 +1652,6 @@ export default function AllProperties() {
       route="/rent-properties"
     />
   </Container>
->>>>>>> 4b65b1a8838f67caea8dec35e446c822fea643bb
 </>
   );
 }
