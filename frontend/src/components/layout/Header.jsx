@@ -34,6 +34,8 @@ const links = [
   { label: "About Us", path: "/about" },
   { label: "Properties", path: "/all-properties" },
   { label: "Services", path: "/services" },
+  { label: "Blogs", path: "/blogs" },
+  { label: "Channel Partner", path: "/channel-Partner" },
   { label: "Career", path: "/career"},
   { label: "Contact", path: "/contact" },
 ];

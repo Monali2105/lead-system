@@ -22,6 +22,7 @@
     "@tinymce/tinymce-react": "^6.3.0",
     "axios": "^1.18.1",
     "chart.js": "^4.5.1",
+    "dompurify": "^3.4.13",
     "jodit": "^4.13.10",
     "jodit-react": "^5.3.21",
     "react": "^18.3.1",

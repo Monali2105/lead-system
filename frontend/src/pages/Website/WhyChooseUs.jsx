@@ -2164,7 +2164,7 @@ export default function Home() {
     <Box
     sx={{
         // py: { xs: 8, md: 12 },
-        py: { xs: 4, md: 6 },
+        py: { xs: 2, md: 3 },
         background: `
         radial-gradient(circle at top left, rgba(59,130,246,.10), transparent 35%),
         radial-gradient(circle at bottom right, rgba(239,68,68,.08), transparent 35%),

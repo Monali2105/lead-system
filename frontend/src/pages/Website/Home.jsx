@@ -47,9 +47,6 @@ import Testimonials from "./Testimonials";
 
 
 
-
-
-// ---- Brand tokens (pulled from the JFS Realty reference) ----
 const colors = {
   navy: "#0A1128",
   navyDeep: "#060912",
@@ -67,21 +64,222 @@ const colors = {
 
 const cities = ["Pune", "Mumbai", "Bengaluru", "Hyderabad", "Delhi NCR"];
 
-function PropertyCard({ image, tags = [], price, title, location, area , onClick,}) {
+// function PropertyCard({ image, tags = [], price, title, location, area , onClick,}) {
+//   const getChipBg = (color) => {
+//     switch (color) {
+//       case "red":
+//         return colors.red;
+//       case "teal":
+//         return colors.tealDark;
+//       case "gold":
+//         return colors.gold;
+//       case "purple":
+//         return "#7E57C2";
+//       case "orange":
+//         return "#FB8C00";
+//       case "yellow":
+//         return "#f7ff01"
+//       default:
+//         return colors.navy;
+//     }
+//   };
+
+//   return (
+//     <Card
+//       elevation={0}
+//       sx={{
+//         borderRadius: 4,
+//         border: `1px solid ${colors.line}`,
+//         overflow: "hidden",
+//         height: "100%",
+//         display: "flex",
+//         flexDirection: "column",
+//         transition: "transform .25s ease, box-shadow .25s ease",
+//         "&:hover": {
+//           transform: "translateY(-6px)",
+//           boxShadow: "0 20px 40px rgba(10,17,40,.12)",
+//         },
+//       }}
+//     >
+
+//       <Box sx={{ position: "relative" }}>
+//         <CardMedia
+//           component="img"
+//           image={image}
+//           alt={title}
+//           sx={{ height: 190, objectFit: "cover" }}
+//         />
+
+//         {/* Status Tags */}
+//         {tags.length > 0 && (
+//           <Stack
+//             spacing={1}
+//             sx={{
+//               position: "absolute",
+//               top: 12,
+//               left: 12,
+//             }}
+//           >
+//             {tags.map((item, index) => (
+//               <Chip
+//                 key={index}
+//                 label={item.label}
+//                 size="small"
+//                 sx={{
+//                   bgcolor: getChipBg(item.color),
+//                   color: "#fff",
+//                   fontWeight: 700,
+//                   fontSize: 11,
+//                 }}
+//               />
+//             ))}
+//           </Stack>
+//         )}
+
+//         <IconButton
+//           size="small"
+//           sx={{
+//             position: "absolute",
+//             top: 8,
+//             right: 8,
+//             bgcolor: "rgba(255,255,255,.9)",
+//             "&:hover": { bgcolor: "#fff" },
+//           }}
+//         >
+//           <FavoriteBorderIcon
+//             sx={{ fontSize: 18, color: colors.red }}
+//           />
+//         </IconButton>
+//       </Box>
+
+//       <CardContent
+//         sx={{
+//           flexGrow: 1,
+//           display: "flex",
+//           flexDirection: "column",
+//           p: 2.5,
+//         }}
+//       >
+//         <Typography
+//           sx={{
+//             fontWeight: 800,
+//             fontSize: 19,
+//             color: colors.navy,
+//           }}
+//         >
+//           {price}
+//         </Typography>
+
+//         <Typography
+//           sx={{
+//             fontWeight: 700,
+//             fontSize: 15.5,
+//             mt: 0.5,
+//             color: colors.navy,
+//           }}
+//         >
+//           {title}
+//         </Typography>
+
+//         <Stack
+//           direction="row"
+//           spacing={0.5}
+//           alignItems="center"
+//           sx={{ mt: 0.5, mb: 1.5 }}
+//         >
+//           <LocationOnOutlinedIcon
+//             sx={{ fontSize: 16, color: colors.slate }}
+//           />
+//           <Typography
+//             sx={{ fontSize: 13.5, color: colors.slate }}
+//           >
+//             {location}
+//           </Typography>
+//         </Stack>
+
+//         <Divider sx={{ borderColor: colors.line }} />
+
+//         <Stack
+//           direction="row"
+//           spacing={3}
+//           sx={{ mt: 1.5, flexWrap: "wrap" }}
+//         >
+          
+//           <Box
+//             sx={{
+//               mt: 1.5,
+//               display: "flex",
+//               justifyContent: "space-between",
+//               alignItems: "center",
+//             }}
+//           >
+//             <Stack
+//               direction="row"
+//               spacing={0.8}
+//               alignItems="center"
+//             >
+//               <SquareFootOutlinedIcon
+//                 sx={{
+//                   fontSize: 18,
+//                   color: colors.slate,
+//                 }}
+//               />
+
+//               <Typography
+//                 sx={{
+//                   fontSize: 13,
+//                   color: colors.slate,
+//                 }}
+//               >
+//                 {area}
+//               </Typography>
+//             </Stack>
+
+//             <ArrowForwardIosIcon
+//               className="arrow-icon"
+//               sx={{
+//                 fontSize: 16,
+//                 color: "#9CA3AF",
+//                 transition: ".25s",
+//               }}
+//             />
+//           </Box>
+//         </Stack>
+//       </CardContent>
+//     </Card>
+//   );
+// }
+
+function PropertyCard({
+  id,
+  image,
+  tags = [],
+  price,
+  title,
+  location,
+  area,
+  onClick,
+}) {
   const getChipBg = (color) => {
     switch (color) {
       case "red":
         return colors.red;
+
       case "teal":
         return colors.tealDark;
+
       case "gold":
         return colors.gold;
+
       case "purple":
         return "#7E57C2";
+
       case "orange":
         return "#FB8C00";
+
       case "yellow":
-        return "#f7ff01"
+        return "#f7ff01";
+
       default:
         return colors.navy;
     }
@@ -95,73 +293,41 @@ function PropertyCard({ image, tags = [], price, title, location, area , onClick
         border: `1px solid ${colors.line}`,
         overflow: "hidden",
         height: "100%",
+
         display: "flex",
         flexDirection: "column",
-        transition: "transform .25s ease, box-shadow .25s ease",
+
+        transition:
+          "transform .25s ease, box-shadow .25s ease",
+
         "&:hover": {
           transform: "translateY(-6px)",
-          boxShadow: "0 20px 40px rgba(10,17,40,.12)",
+          boxShadow:
+            "0 20px 40px rgba(10,17,40,.12)",
         },
       }}
     >
-
-    {/* <Card
-      elevation={0}
-      onClick={onClick}
-      sx={{
-        borderRadius: 4,
-        border: `1px solid ${colors.line}`,
-        overflow: "hidden",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-
-        cursor: "pointer",
-
-        transition: "all .3s ease",
-
-        "&:hover": {
-          transform: "translateY(-8px)",
-          boxShadow: "0 20px 45px rgba(10,17,40,.14)",
-        },
-
-        "&:hover .property-image": {
-          transform: "scale(1.05)",
-        },
-
-        "&:hover .arrow-icon": {
-          transform: "translateX(6px)",
-          color: colors.red,
-        },
-      }}
-    > */}
-      <Box sx={{ position: "relative" }}>
+      {/* =====================================================
+          IMAGE
+      ===================================================== */}
+      <Box
+        sx={{
+          position: "relative",
+        }}
+      >
         <CardMedia
           component="img"
           image={image}
           alt={title}
-          sx={{ height: 190, objectFit: "cover" }}
+          sx={{
+            height: 190,
+            width: "100%",
+            objectFit: "cover",
+            display: "block",
+          }}
         />
 
-        {/* <Box
-          sx={{
-            overflow: "hidden",
-          }}
-        >
-          <CardMedia
-            component="img"
-            image={image}
-            alt={title}
-            className="property-image"
-            sx={{
-              height: 220,
-              objectFit: "cover",
-              transition: ".4s",
-            }}
-          /> */}
-
-
-        {/* Status Tags */}
+        {/* STATUS TAGS */}
         {tags.length > 0 && (
           <Stack
             spacing={1}
@@ -169,6 +335,7 @@ function PropertyCard({ image, tags = [], price, title, location, area , onClick
               position: "absolute",
               top: 12,
               left: 12,
+              zIndex: 2,
             }}
           >
             {tags.map((item, index) => (
@@ -187,22 +354,37 @@ function PropertyCard({ image, tags = [], price, title, location, area , onClick
           </Stack>
         )}
 
+        {/* FAVORITE */}
         <IconButton
           size="small"
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
           sx={{
             position: "absolute",
             top: 8,
             right: 8,
+            zIndex: 3,
+
             bgcolor: "rgba(255,255,255,.9)",
-            "&:hover": { bgcolor: "#fff" },
+
+            "&:hover": {
+              bgcolor: "#fff",
+            },
           }}
         >
           <FavoriteBorderIcon
-            sx={{ fontSize: 18, color: colors.red }}
+            sx={{
+              fontSize: 18,
+              color: colors.red,
+            }}
           />
         </IconButton>
       </Box>
 
+      {/* =====================================================
+          CONTENT
+      ===================================================== */}
       <CardContent
         sx={{
           flexGrow: 1,
@@ -211,6 +393,7 @@ function PropertyCard({ image, tags = [], price, title, location, area , onClick
           p: 2.5,
         }}
       >
+        {/* PRICE */}
         <Typography
           sx={{
             fontWeight: 800,
@@ -221,91 +404,138 @@ function PropertyCard({ image, tags = [], price, title, location, area , onClick
           {price}
         </Typography>
 
+        {/* TITLE */}
         <Typography
           sx={{
             fontWeight: 700,
             fontSize: 15.5,
             mt: 0.5,
             color: colors.navy,
+
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
           }}
         >
           {title}
         </Typography>
 
+        {/* LOCATION */}
         <Stack
           direction="row"
           spacing={0.5}
           alignItems="center"
-          sx={{ mt: 0.5, mb: 1.5 }}
+          sx={{
+            mt: 0.5,
+            mb: 1.5,
+            minWidth: 0,
+          }}
         >
           <LocationOnOutlinedIcon
-            sx={{ fontSize: 16, color: colors.slate }}
+            sx={{
+              fontSize: 16,
+              color: colors.slate,
+              flexShrink: 0,
+            }}
           />
+
           <Typography
-            sx={{ fontSize: 13.5, color: colors.slate }}
+            sx={{
+              fontSize: 13.5,
+              color: colors.slate,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
           >
             {location}
           </Typography>
         </Stack>
 
-        <Divider sx={{ borderColor: colors.line }} />
+        <Divider
+          sx={{
+            borderColor: colors.line,
+          }}
+        />
 
-        <Stack
-          direction="row"
-          spacing={3}
-          sx={{ mt: 1.5, flexWrap: "wrap" }}
+        {/* =====================================================
+            AREA + READ MORE ARROW
+        ===================================================== */}
+        <Box
+          sx={{
+            mt: 1.5,
+
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
         >
-          {/* <Stack direction="row" spacing={0.5} alignItems="center">
+          {/* AREA */}
+          <Stack
+            direction="row"
+            spacing={0.8}
+            alignItems="center"
+          >
             <SquareFootOutlinedIcon
-              sx={{ fontSize: 17, color: colors.slate }}
+              sx={{
+                fontSize: 18,
+                color: colors.slate,
+              }}
             />
+
             <Typography
-              sx={{ fontSize: 13, color: colors.slate }}
+              sx={{
+                fontSize: 13,
+                color: colors.slate,
+              }}
             >
               {area}
             </Typography>
-          </Stack> */}
+          </Stack>
 
-          <Box
+          {/* =================================================
+              READ MORE
+          ================================================= */}
+          <IconButton
+            onClick={(e) => {
+              e.stopPropagation();
+
+              if (onClick) {
+                onClick();
+              }
+            }}
+            size="small"
+            aria-label="View property details"
             sx={{
-              mt: 1.5,
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
+              width: 36,
+              height: 36,
+
+              borderRadius: "50%",
+
+              bgcolor: "rgba(231,0,69,.08)",
+
+              color: colors.red,
+
+              transition:
+                "all .25s ease",
+
+              "&:hover": {
+                bgcolor: colors.red,
+                color: "#FFFFFF",
+
+                transform:
+                  "translateX(4px)",
+              },
             }}
           >
-            <Stack
-              direction="row"
-              spacing={0.8}
-              alignItems="center"
-            >
-              <SquareFootOutlinedIcon
-                sx={{
-                  fontSize: 18,
-                  color: colors.slate,
-                }}
-              />
-
-              <Typography
-                sx={{
-                  fontSize: 13,
-                  color: colors.slate,
-                }}
-              >
-                {area}
-              </Typography>
-            </Stack>
-
             <ArrowForwardIosIcon
-              className="arrow-icon"
               sx={{
-                fontSize: 16,
-                color: "#9CA3AF",
-                transition: ".25s",
+                fontSize: 15,
               }}
             />
-          </Box>
-        </Stack>
+          </IconButton>
+        </Box>
       </CardContent>
     </Card>
   );
@@ -383,7 +613,6 @@ const services = [
   //     "https://images.unsplash.com/photo-1551434678-e076c223a692?w=1200&q=80",
   // },
 ];
-
 
 
 export default function Home() {
@@ -507,31 +736,6 @@ export default function Home() {
     }, []);
 
 
-    // const fetchProperties = async () => {
-    //   setLoadingProperties(true);
-
-    //   try {
-    //     const res = await api.get("/home-properties");
-
-    //     setAllProperties(res.data || []);
-    //     setFeaturedProperties(res.data.featured || []);
-    //     setActiveProperties(res.data.active || []);
-    //     setPremiumProperties(res.data.premium || []);
-    //     setNewProperties(res.data.new_launch || []);
-    //     setReadyToMovePropeties(res.data.ready_to_move || []);
-    //     setRentProperties(res.data.rented || []);
-    //     setSaleProperties(res.data.for_sale || []);
-
-    //     // console.log("Properties", res.data);
-    //   } catch (e) {
-    //     console.error(e); // Show the actual error
-    //     console.log("Failed to fetch data from the server.");
-    //   } finally {
-    //     setLoadingProperties(false);
-    //   }
-    // };
-
-
     const fetchProperties = async () => {
       setLoadingProperties(true);
 
@@ -568,47 +772,38 @@ export default function Home() {
           pt: { xs: 8, md: 0 },
         }}
       >
-        {/* <Box sx={{ position: "absolute", inset: 0, overflow: "hidden" }}>
+        
+        <Box
+          sx={{
+            position: "absolute",
+            inset: 0,
+            overflow: "hidden",
+          }}
+        >
           <Box
             sx={{
               position: "absolute",
               inset: 0,
-              backgroundImage: 'url("https://cdn.prod.website-files.com/64a483b190bfff9cdf96e8c8/697e3746e8b9f6763ecd61f5_Hero%20Cover_result_result%201.webp")',
+
+              backgroundImage:
+                'url("https://cdn.prod.website-files.com/64a483b190bfff9cdf96e8c8/697e3746e8b9f6763ecd61f5_Hero%20Cover_result_result%201.webp")',
+
               backgroundSize: "cover",
-              backgroundPosition: { xs: "center", md: "75% center" },
+
+              backgroundPosition: {
+                xs: "center",
+                md: "75% center",
+              },
+
+              transform: `scale(${scale}) translateY(-${translate}px)`,
+
+              transformOrigin: "center",
+
+              transition: "transform 0.05s linear",
+
+              willChange: "transform",
             }}
-          /> */}
-        <Box
-  sx={{
-    position: "absolute",
-    inset: 0,
-    overflow: "hidden",
-  }}
->
-  <Box
-    sx={{
-      position: "absolute",
-      inset: 0,
-
-      backgroundImage:
-        'url("https://cdn.prod.website-files.com/64a483b190bfff9cdf96e8c8/697e3746e8b9f6763ecd61f5_Hero%20Cover_result_result%201.webp")',
-
-      backgroundSize: "cover",
-
-      backgroundPosition: {
-        xs: "center",
-        md: "75% center",
-      },
-
-      transform: `scale(${scale}) translateY(-${translate}px)`,
-
-      transformOrigin: "center",
-
-      transition: "transform 0.05s linear",
-
-      willChange: "transform",
-    }}
-  />
+          />
 
 
           <Box
@@ -985,7 +1180,6 @@ export default function Home() {
           position: "relative",
           overflow: "hidden",
 
-          // Same modern background as About section
           background: `
             radial-gradient(circle at top left, rgba(59,130,246,.12), transparent 35%),
             radial-gradient(circle at bottom right, rgba(239,68,68,.10), transparent 35%),
@@ -997,7 +1191,6 @@ export default function Home() {
           `,
         }}
       >
-            {/* Background Blur */}
             <Box
               sx={{
                 position: "absolute",
@@ -1023,86 +1216,14 @@ export default function Home() {
                 filter: "blur(110px)",
               }}
             />
-            {/* <Container maxWidth="xl" sx={{ py: { xs: 6, md: 10 } }}>
-              <Stack
-                direction={{ xs: "column", sm: "row" }}
-                justifyContent="space-between"
-                alignItems={{ xs: "flex-start", sm: "flex-end" }}
-                spacing={2}
-                sx={{ mb: { xs: 4, md: 6 } }}
-              >
-                <Box>
-                  <Typography
-                    sx={{
-                      color: colors.red,
-                      fontWeight: 700,
-                      letterSpacing: 2,
-                      fontSize: 13,
-                      mb: 1,
-                    }}
-                  >
-                    FIND YOUR PERFECT PROPERTY
-                  </Typography>
-
-                  <Typography
-                    sx={{
-                      fontWeight: 800,
-                      fontSize: { xs: 26, md: 36 },
-                      color: colors.navy,
-                      lineHeight: 1.15,
-                    }}
-                  >
-                    All Properties
-                  </Typography>
-
-                  <Typography
-                    sx={{
-                      color: colors.slate,
-                      mt: 1,
-                      maxWidth: "auto",
-                      lineHeight: 1.8,
-                    }}
-                  >
-                    Explore our complete collection of verified residential, commercial,
-                    luxury, and investment properties. Find the perfect home, apartment,
-                    villa, plot, or office space that suits your lifestyle and budget.
-                  </Typography>
-                </Box>
-
-                <Button
-                  variant="outlined"
-                  endIcon={<ArrowForwardIcon />}
-                  onClick={() => navigate("/all-properties")}
-                  sx={{
-                    alignSelf: { xs: "stretch", sm: "auto" },
-                    width: { xs: "100%", sm: "auto" },
-                    height: 44,
-                    flexShrink: 0,
-                    whiteSpace: "nowrap",
-                    borderRadius: "30px",
-                    textTransform: "none",
-                    fontWeight: 700,
-                    px: 3,
-                    borderColor: colors.navy,
-                    color: colors.navy,
-                    "&:hover": {
-                      borderColor: colors.red,
-                      color: colors.red,
-                      bgcolor: "transparent",
-                    },
-                  }}
-                >
-                  View All Properties
-                </Button>
-              </Stack> */}
-
-              <Container maxWidth="xl" sx={{ py: { xs: 6, md: 10 } }}>
+              <Container maxWidth="xl" sx={{ py: { xs: 4, md: 4 } }}>
               <Box
                 sx={{
                   textAlign: "center",
                   maxWidth: 1200,
                   mx: "auto",
                   mb: { xs: 5, md: 7 },
+                  mt: { xs: 5, md: 7 },
                 }}
               >
                 <Typography
@@ -1121,7 +1242,7 @@ export default function Home() {
                 <Typography
                   sx={{
                     fontWeight: 800,
-                    fontSize: { xs: 28, md: 42 },
+                    fontSize: { xs: 25, md: 38 },
                     color: colors.navy,
                     lineHeight: 1.15,
                     mb: 2,
@@ -1144,27 +1265,6 @@ export default function Home() {
                   suits your lifestyle and budget.
                 </Typography>
 
-                {/* <Button
-                  variant="outlined"
-                  endIcon={<ArrowForwardIcon />}
-                  onClick={() => navigate("/all-properties")}
-                  sx={{
-                    borderRadius: "30px",
-                    textTransform: "none",
-                    fontWeight: 700,
-                    px: 4,
-                    py: 1.2,
-                    borderColor: colors.navy,
-                    color: colors.navy,
-                    "&:hover": {
-                      borderColor: colors.red,
-                      color: colors.red,
-                      bgcolor: "transparent",
-                    },
-                  }}
-                >
-                  View All Properties
-                </Button> */}
               </Box>
 
               <Box
@@ -1233,32 +1333,54 @@ export default function Home() {
 
 
                     return (
-                      <PropertyCard
+                    <PropertyCard
                         key={property.property_id}
-                        image={
-                          property.property_cover_image_url ||
-                          "/images/no-image.png"
-                        }
-                        tags={tags}
-                        price={`₹${Number(
-                          property.s_price || 0
-                        ).toLocaleString("en-IN")}`}
-                        title={property.property_name}
-                        location={property.location || property.address || ""}
-                        area={
-                          Array.isArray(property.property_areas)
-                            ? property.property_areas
-                                .map((item) =>
-                                  item.toLowerCase().includes("bhk")
-                                    ? item
-                                    : `${item} Sq.ft`
-                                )
-                                .join(" | ")
-                            : ""
-                        }
-                      />
+                        id={property.property_id}
 
-                  
+                        onClick={() =>
+                            navigate(
+                                `/property-details/${property.property_id}`,
+                                {
+                                    state: {
+                                        property: property,
+                                    },
+                                }
+                            )
+                        }
+
+                        image={
+                            property.property_cover_image_url ||
+                            "/images/no-image.png"
+                        }
+
+                        tags={tags}
+
+                        price={`₹${Number(
+                            property.s_price || 0
+                        ).toLocaleString("en-IN")}`}
+
+                        title={property.property_name}
+
+                        location={
+                            property.location ||
+                            property.address ||
+                            ""
+                        }
+
+                        area={
+                            Array.isArray(property.property_areas)
+                                ? property.property_areas
+                                      .map((item) =>
+                                          item
+                                              .toLowerCase()
+                                              .includes("bhk")
+                                              ? item
+                                              : `${item} Sq.ft`
+                                      )
+                                      .join(" | ")
+                                : ""
+                        }
+                    />
 
                     );
                   })
@@ -1286,6 +1408,7 @@ export default function Home() {
                     display: "flex",
                     justifyContent: "flex-end",
                     mt: 5,
+                    mb: 0,
                   }}
                 >
                   <Button
@@ -1473,11 +1596,11 @@ export default function Home() {
                   xs: 20,
                   sm: 25,
                   md: 30,
-                  lg: 35,
+                  lg: 30,
                 },
                 color: colors.navy,
                 lineHeight: 1.1,
-                letterSpacing: "-1px",
+                // letterSpacing: "-1px",
                 mb: 2,
               }}
             >
@@ -1972,6 +2095,1061 @@ export default function Home() {
       <WhyChooseUs/>
       <DevelopersPartner/>
       <Testimonials/>
+
+      {/* CTA  */}
+      <Box
+          sx={{
+              mt: 0,
+
+              // pt: {
+              //     xs: 4,
+              //     sm: 5,
+              //     md: 6,
+              //     lg: 7,
+              // },
+
+              pb: {
+                  xs: 2,
+                  sm: 3,
+                  md: 4,
+                  lg: 4,
+              },
+
+              position: "relative",
+              overflow: "hidden",
+
+              background: `
+                  radial-gradient(
+                      circle at 8% 15%,
+                      rgba(59,130,246,.13),
+                      transparent 30%
+                  ),
+                  radial-gradient(
+                      circle at 92% 80%,
+                      rgba(239,68,68,.09),
+                      transparent 32%
+                  ),
+                  linear-gradient(
+                      135deg,
+                      #F4F8FF 0%,
+                      #F8FAFF 45%,
+                      #FFF8FA 100%
+                  )
+              `,
+          }}
+      >
+          {/* TOP RIGHT GLOW */}
+          <Box
+              sx={{
+                  position: "absolute",
+
+                  top: -180,
+                  right: -140,
+
+                  width: 420,
+                  height: 420,
+
+                  borderRadius: "50%",
+
+                  background:
+                      "rgba(239,68,68,.07)",
+
+                  filter: "blur(110px)",
+
+                  pointerEvents: "none",
+              }}
+          />
+
+          {/* BOTTOM LEFT GLOW */}
+          <Box
+              sx={{
+                  position: "absolute",
+
+                  bottom: -180,
+                  left: -140,
+
+                  width: 420,
+                  height: 420,
+
+                  borderRadius: "50%",
+
+                  background:
+                      "rgba(37,99,235,.07)",
+
+                  filter: "blur(110px)",
+
+                  pointerEvents: "none",
+              }}
+          />
+
+          <Container
+              maxWidth="xl"
+              sx={{
+                  position: "relative",
+                  zIndex: 2,
+
+                  px: {
+                      xs: 2,
+                      sm: 4,
+                      md: 5,
+                      lg: 6,
+                      xl: 8,
+                  },
+              }}
+          >
+              <Box
+                  sx={{
+                      width: "100%",
+
+                      maxWidth: 1380,
+
+                      mx: "auto",
+
+                      display: "grid",
+
+                      gridTemplateColumns: {
+                          xs: "1fr",
+                          md: "0.95fr 1.05fr",
+                      },
+
+                      gap: {
+                          xs: 4,
+                          sm: 5,
+                          md: 2,
+                          lg: 2,
+                      },
+
+                      alignItems: "center",
+                      // alignItems: "start",
+                  }}
+              >
+                  <Box
+                      sx={{
+                          position: "relative",
+
+                          zIndex: 3,
+
+                          textAlign: {
+                              xs: "center",
+                              // md: "left",
+                              md: "center",
+                          },
+
+                          py: {
+                              xs: 2,
+                              md: 3,
+                          },
+
+                          maxWidth: {
+                              xs: 700,
+                              md: 650,
+                          },
+
+                          mx: {
+                              xs: "auto",
+                              md: 0,
+                          },
+                      }}
+                  >
+                      {/* SMALL LABEL */}
+
+                      <Typography
+                          sx={{
+                              color: "rgb(231,0,69)",
+
+                              fontSize: {
+                                  xs: 10,
+                                  sm: 11,
+                              },
+
+                              fontWeight: 900,
+
+                              letterSpacing: 2.5,
+
+                              textTransform: "uppercase",
+
+                              mb: 1.3,
+                          }}
+                      >
+                          Let's Move Forward
+                      </Typography>
+
+
+                      <Typography
+                          component="h2"
+                          sx={{
+                              color: "#172554",
+
+                              fontWeight: 900,
+
+                              fontSize: {
+                                  xs: 20,
+                                  sm: 25,
+                                  md: 30,
+                                  lg: 30,
+                              },
+
+                              lineHeight: {
+                                  xs: 1.20,
+                                  md: 1.20,
+                              },
+
+                              // letterSpacing: "-1px",
+
+                              mb: 2.2,
+                          }}
+                      >
+                          If It's Worth Selling,
+                          <br />
+
+                          <Box
+                              component="span"
+                              sx={{
+                                  color: "rgb(231,0,69)",
+                              }}
+                          >
+                              It's Worth Positioning Right.
+                          </Box>
+                      </Typography>
+
+                      {/* DESCRIPTION */}
+
+                      <Typography
+                          sx={{
+                              color: "#64748B",
+
+                              fontSize: {
+                                  xs: 13,
+                                  sm: 14,
+                                  md: 15,
+                              },
+
+                              lineHeight: 1.85,
+
+                              maxWidth: 610,
+
+                              mx: {
+                                  xs: "auto",
+                                  md: 0,
+                              },
+
+                              mb: {
+                                  xs: 3,
+                                  md: 3.5,
+                              },
+                          }}
+                      >
+                          Whether you're selling land, developing plots, or
+                          looking for the right investment opportunity, JFS
+                          Realty brings the strategy, network, and execution
+                          to move it forward.
+                      </Typography>
+
+
+                      <Box
+                          sx={{
+                              display: "flex",
+
+                              justifyContent: {
+                                  xs: "center",
+                                  // md: "flex-start",
+                                  md: "center",
+                              },
+
+                              alignItems: "center",
+                          }}
+                      >
+                          <Button
+                              variant="contained"
+                              onClick={() => navigate("/contact")}
+                              endIcon={<ArrowForwardIcon />}
+                              sx={{
+                                  minWidth: {
+                                      xs: 170,
+                                      sm: 180,
+                                  },
+
+                                  px: 3.2,
+
+                                  py: 1.45,
+
+                                  borderRadius: 2.2,
+
+                                  bgcolor:
+                                      "rgb(231,0,69)",
+
+                                  color: "#FFFFFF",
+
+                                  fontSize: 14,
+
+                                  fontWeight: 800,
+
+                                  textTransform: "none",
+
+                                  boxShadow:
+                                      "0 14px 32px rgba(231,0,69,.20)",
+
+                                  transition:
+                                      "all .3s ease",
+
+                                  "&:hover": {
+                                      bgcolor:
+                                          "rgb(205,0,61)",
+
+                                      transform:
+                                          "translateY(-3px)",
+
+                                      boxShadow:
+                                          "0 18px 38px rgba(231,0,69,.28)",
+                                  },
+                              }}
+                          >
+                              Get in Touch
+                          </Button>
+                      </Box>
+                  </Box>
+
+
+                  {/* =====================================================
+                      RIGHT IMAGE
+                  ===================================================== */}
+                  <Box
+          sx={{
+              position: "relative",
+              width: "100%",
+
+              minHeight: {
+                  xs: 260,
+                  sm: 330,
+                  md: 350,
+                  lg: 350,
+              },
+
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+
+              overflow: "visible",
+          }}
+      >
+          {/* SOFT IMAGE GLOW */}
+          <Box
+              sx={{
+                  position: "absolute",
+
+                  width: {
+                      xs: 230,
+                      sm: 300,
+                      md: 380,
+                      lg: 420,
+                  },
+
+                  height: {
+                      xs: 230,
+                      sm: 300,
+                      md: 380,
+                      lg: 420,
+                  },
+
+                  borderRadius: "50%",
+
+                  background:
+                      "radial-gradient(circle, rgba(37,99,235,.08), transparent 68%)",
+
+                  filter: "blur(25px)",
+
+                  pointerEvents: "none",
+              }}
+          />
+
+          {/* CTA IMAGE */}
+          <Box
+              component="img"
+              src="/assets/CTA.avif"
+              alt="JFS Realty property"
+              sx={{
+                  position: "relative",
+                  zIndex: 2,
+
+                  display: "block",
+
+                  /* SMALLER IMAGE */
+                  width: {
+                      xs: "90%",
+                      sm: "88%",
+                      md: "90%",
+                      lg: "88%",
+                  },
+
+                  height: {
+                      xs: 270,
+                      sm: 330,
+                      md: 390,
+                      lg: 430,
+                  },
+
+                  /* IMPORTANT:
+                    contain = entire image stays visible */
+                  objectFit: "contain",
+                  objectPosition: "center",
+
+                  transform: "none",
+
+                  filter:
+                      "drop-shadow(0 20px 30px rgba(23,37,84,.08))",
+
+                  transition:
+                      "transform .5s cubic-bezier(.2,.8,.2,1)",
+
+                  "&:hover": {
+                      transform: {
+                          xs: "none",
+                          md: "scale(1.02)",
+                      },
+                  },
+              }}
+          />
+      </Box>
+              </Box>
+          </Container>
+      </Box>
+
+
+      {/* Blogs */}
+
+      <Box
+    sx={{
+        mt: 0,
+
+        pt: {
+            xs: 2,
+            sm: 3,
+            md: 4,
+            lg: 4,
+        },
+
+        pb: {
+            xs: 6,
+            sm: 7,
+            md: 7,
+            lg: 8,
+        },
+
+        position: "relative",
+        overflow: "hidden",
+
+        background: `
+            radial-gradient(
+                circle at 8% 15%,
+                rgba(59,130,246,.13),
+                transparent 30%
+            ),
+            radial-gradient(
+                circle at 92% 80%,
+                rgba(239,68,68,.09),
+                transparent 32%
+            ),
+            linear-gradient(
+                135deg,
+                #F4F8FF 0%,
+                #F8FAFF 45%,
+                #FFF8FA 100%
+            )
+        `,
+    }}
+>
+
+    <Box
+        sx={{
+            position: "absolute",
+
+            top: -180,
+            right: -140,
+
+            width: 420,
+            height: 420,
+
+            borderRadius: "50%",
+
+            background:
+                "rgba(239,68,68,.07)",
+
+            filter: "blur(110px)",
+
+            pointerEvents: "none",
+        }}
+    />
+
+    <Box
+        sx={{
+            position: "absolute",
+
+            bottom: -180,
+            left: -140,
+
+            width: 420,
+            height: 420,
+
+            borderRadius: "50%",
+
+            background:
+                "rgba(37,99,235,.07)",
+
+            filter: "blur(110px)",
+
+            pointerEvents: "none",
+        }}
+    />
+
+
+    <Container
+        maxWidth="xl"
+        sx={{
+            position: "relative",
+            zIndex: 2,
+
+            px: {
+                xs: 2,
+                sm: 3,
+                md: 5,
+                lg: 6,
+                xl: 8,
+            },
+        }}
+    >
+
+        <Box
+            sx={{
+                textAlign: "center",
+
+                maxWidth: "auto",
+
+                mx: "auto",
+
+                mb: {
+                    xs: 3.5,
+                    sm: 4,
+                    md: 5,
+                },
+            }}
+        >
+            <Typography
+                sx={{
+                    color: "rgb(231,0,69)",
+
+                    fontSize: {
+                        xs: 10,
+                        sm: 11,
+                    },
+
+                    fontWeight: 900,
+
+                    letterSpacing: 2.5,
+
+                    textTransform: "uppercase",
+
+                    mb: 1.2,
+                }}
+            >
+                Real Estate Insights
+            </Typography>
+
+            <Typography
+                component="h2"
+                sx={{
+                    color: "#172554",
+
+                    fontWeight: 800,
+
+                    fontSize: {
+                        xs: 20,
+                        sm: 25,
+                        md: 35,
+                        lg: 35,
+                    },
+
+                    lineHeight: 1.15,
+
+                    // letterSpacing: "-1px",
+
+                    mb: 1.5,
+                }}
+            >
+                Insights That Help You
+                <Box
+                    component="span"
+                    sx={{
+                        color: "rgb(231,0,69)",
+                    }}
+                >
+                    {" "}Move Smarter
+                    </Box>
+            </Typography>
+
+            <Typography
+                sx={{
+                    color: "#64748B",
+
+                    fontSize: {
+                        xs: 13,
+                        sm: 14,
+                        md: 15,
+                    },
+
+                    lineHeight: 1.8,
+
+                    maxWidth: 680,
+
+                    mx: "auto",
+                }}
+            >
+                Stay informed with the latest real estate trends,
+                property insights, investment opportunities and
+                market updates from JFS Realty.
+            </Typography>
+        </Box>
+
+        {[
+            {
+                image: "/assets/blog1.webp",
+                category: "Real Estate",
+                date: "Aug 08, 2026",
+                title:
+                    "How to Choose the Right Property for Your Investment Goals",
+                excerpt:
+                    "Understand the key factors to consider before investing in a property and how to identify the right opportunity.",
+            },
+            {
+                image: "/assets/blog2.webp",
+                category: "Investment",
+                date: "Aug 05, 2026",
+                title:
+                    "Smart Real Estate Investment Strategies for Today's Market",
+                excerpt:
+                    "Explore practical strategies that can help investors make confident and informed real estate decisions.",
+            },
+            {
+                image: "/assets/blog3.webp",
+                category: "Property Guide",
+                date: "Aug 02, 2026",
+                title:
+                    "Things to Know Before Buying Land in Pune",
+                excerpt:
+                    "From location and connectivity to documentation and future growth, here are the essentials to check before buying land.",
+            },
+            {
+                image: "/assets/blog4.webp",
+                category: "Market Insights",
+                date: "Jul 29, 2026",
+                title:
+                    "Why Location Still Matters in Real Estate",
+                excerpt:
+                    "Discover how infrastructure, connectivity and surrounding development influence long-term property value.",
+            },
+        ]
+            .slice(0, 4)
+            .map((blog, index) => (
+                <Box
+                    key={index}
+                    sx={{
+                        display: {
+                            xs: "block",
+                            sm: "grid",
+                        },
+
+                        gridTemplateColumns: {
+                            sm: "repeat(2, 1fr)",
+                            md: "repeat(4, 1fr)",
+                        },
+
+                        gap: {
+                            xs: 2,
+                            sm: 2.5,
+                            md: 3,
+                        },
+
+                    }}
+                >
+                </Box>
+            ))}
+
+
+        <Box
+            sx={{
+                display: "grid",
+
+                gridTemplateColumns: {
+                    xs: "1fr",
+                    sm: "repeat(2, 1fr)",
+                    md: "repeat(4, 1fr)",
+                },
+
+                gap: {
+                    xs: 2.5,
+                    sm: 3,
+                    md: 3,
+                    lg: 3.5,
+                },
+            }}
+        >
+            {[
+                {
+                    image: "/assets/blog1.webp",
+                    category: "Real Estate",
+                    date: "Aug 08, 2026",
+                    title:
+                        "How to Choose the Right Property for Your Investment Goals",
+                    excerpt:
+                        "Understand the key factors to consider before investing in a property and how to identify the right opportunity.",
+                },
+                {
+                    image: "/assets/blog2.webp",
+                    category: "Investment",
+                    date: "Aug 05, 2026",
+                    title:
+                        "Smart Real Estate Investment Strategies for Today's Market",
+                    excerpt:
+                        "Explore practical strategies that can help investors make confident and informed real estate decisions.",
+                },
+                {
+                    image: "/assets/blog3.webp",
+                    category: "Property Guide",
+                    date: "Aug 02, 2026",
+                    title:
+                        "Things to Know Before Buying Land in Pune",
+                    excerpt:
+                        "From location and connectivity to documentation and future growth, here are the essentials to check before buying land.",
+                },
+                {
+                    image: "/assets/blog4.webp",
+                    category: "Market Insights",
+                    date: "Jul 29, 2026",
+                    title:
+                        "Why Location Still Matters in Real Estate",
+                    excerpt:
+                        "Discover how infrastructure, connectivity and surrounding development influence long-term property value.",
+                },
+            ]
+                .slice(0, 4)
+                .map((blog, index) => (
+                    <Box
+                        key={index}
+                        sx={{
+                            position: "relative",
+
+                            display: "flex",
+                            flexDirection: "column",
+
+                            height: "100%",
+
+                            bgcolor:
+                                "rgba(255,255,255,.88)",
+
+                            border:
+                                "1px solid rgba(23,37,84,.08)",
+
+                            borderRadius: 3,
+
+                            overflow: "hidden",
+
+                            boxShadow:
+                                "0 12px 35px rgba(23,37,84,.07)",
+
+                            transition:
+                                "transform .3s ease, box-shadow .3s ease",
+
+                            "&:hover": {
+                                transform:
+                                    "translateY(-6px)",
+
+                                boxShadow:
+                                    "0 20px 45px rgba(23,37,84,.13)",
+                            },
+                        }}
+                    >
+
+                        <Box
+                            sx={{
+                                position: "relative",
+
+                                width: "100%",
+
+                                height: {
+                                    xs: 190,
+                                    sm: 180,
+                                    md: 175,
+                                    lg: 185,
+                                },
+
+                                overflow: "hidden",
+                            }}
+                        >
+                            <Box
+                                component="img"
+                                src={blog.image}
+                                alt={blog.title}
+                                sx={{
+                                    width: "100%",
+                                    height: "100%",
+
+                                    display: "block",
+
+                                    objectFit: "cover",
+
+                                    transition:
+                                        "transform .6s ease",
+
+                                    "&:hover": {
+                                        transform:
+                                            "scale(1.06)",
+                                    },
+                                }}
+                            />
+
+
+                            <Box
+                                sx={{
+                                    position: "absolute",
+
+                                    top: 12,
+                                    left: 12,
+
+                                    px: 1.3,
+                                    py: 0.6,
+
+                                    bgcolor:
+                                        "rgba(255,255,255,.94)",
+
+                                    borderRadius: 1.5,
+
+                                    fontSize: 10,
+
+                                    fontWeight: 800,
+
+                                    color:
+                                        "rgb(231,0,69)",
+
+                                    letterSpacing: ".5px",
+
+                                    textTransform:
+                                        "uppercase",
+                                }}
+                            >
+                                {blog.category}
+                            </Box>
+                        </Box>
+
+                        <Box
+                            sx={{
+                                display: "flex",
+
+                                flexDirection: "column",
+
+                                flex: 1,
+
+                                p: {
+                                    xs: 2,
+                                    sm: 2.2,
+                                    md: 2.4,
+                                },
+                            }}
+                        >
+
+                            <Typography
+                                sx={{
+                                    color: "#94A3B8",
+
+                                    fontSize: 11,
+
+                                    fontWeight: 600,
+
+                                    mb: 1,
+                                }}
+                            >
+                                {blog.date}
+                            </Typography>
+
+
+
+                            <Typography
+                                component="h3"
+                                sx={{
+                                    color: "#172554",
+
+                                    fontSize: {
+                                        xs: 16,
+                                        md: 17,
+                                    },
+
+                                    lineHeight: 1.35,
+
+                                    fontWeight: 800,
+
+                                    mb: 1.2,
+
+                                    display:
+                                        "-webkit-box",
+
+                                    WebkitLineClamp: 2,
+
+                                    WebkitBoxOrient:
+                                        "vertical",
+
+                                    overflow: "hidden",
+                                }}
+                            >
+                                {blog.title}
+                            </Typography>
+
+
+                            <Typography
+                                sx={{
+                                    color: "#64748B",
+
+                                    fontSize: 12.5,
+
+                                    lineHeight: 1.7,
+
+                                    mb: 2,
+
+                                    display:
+                                        "-webkit-box",
+
+                                    WebkitLineClamp: 3,
+
+                                    WebkitBoxOrient:
+                                        "vertical",
+
+                                    overflow: "hidden",
+                                }}
+                            >
+                                {blog.excerpt}
+                            </Typography>
+
+
+
+                            <Button
+                                onClick={() =>
+                                    navigate("/blogs")
+                                }
+                                endIcon={
+                                    <ArrowForwardIcon
+                                        sx={{
+                                            fontSize:
+                                                "16px !important",
+                                        }}
+                                    />
+                                }
+                                sx={{
+                                    mt: "auto",
+
+                                    alignSelf:
+                                        "flex-start",
+
+                                    p: 0,
+
+                                    minWidth: "auto",
+
+                                    color:
+                                        "rgb(231,0,69)",
+
+                                    fontSize: 12.5,
+
+                                    fontWeight: 800,
+
+                                    textTransform:
+                                        "none",
+
+                                    "&:hover": {
+                                        bgcolor:
+                                            "transparent",
+
+                                        color:
+                                            "rgb(205,0,61)",
+
+                                        "& .MuiButton-endIcon":
+                                            {
+                                                transform:
+                                                    "translateX(3px)",
+                                            },
+                                    },
+
+                                    "& .MuiButton-endIcon":
+                                        {
+                                            transition:
+                                                "transform .25s ease",
+                                        },
+                                }}
+                            >
+                                Read More
+                            </Button>
+                        </Box>
+                    </Box>
+                ))}
+        </Box>
+
+
+        <Box
+            sx={{
+                display: "flex",
+
+                // justifyContent: "center",
+                justifyContent: "flex-end",
+
+                mt: {
+                    xs: 3.5,
+                    md: 4.5,
+                },
+            }}
+        >
+            <Button
+                variant="outlined"
+                onClick={() => navigate("/blogs")}
+                endIcon={<ArrowForwardIcon />}
+                sx={{
+                    px: 3,
+
+                    py: 1.25,
+
+                    borderRadius: 2,
+
+                    border:
+                        "1px solid rgba(23,37,84,.20)",
+
+                    color:"#ffff",
+
+                    bgcolor: "rgb(231,0,69)",
+
+                    alignItems: "flex-end",
+
+                    fontSize: 13.5,
+
+                    fontWeight: 800,
+
+                    textTransform: "none",
+
+                    transition:
+                        "all .25s ease",
+
+                    "&:hover": {
+                        borderColor:
+                            "rgb(231,0,69)",
+
+                        color:
+                            "#ffff",
+
+                        bgcolor: "rgb(231,0,69)",
+
+                        transform:
+                            "translateY(-2px)",
+                    },
+                }}
+            >
+                Explore More Articles
+            </Button>
+        </Box>
+    </Container>
+</Box>
 
     </>
   );
